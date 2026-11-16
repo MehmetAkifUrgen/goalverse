@@ -182,6 +182,9 @@ void main() {
 
         // Test Turkish, multi-token, and accent-insensitive search (including James Rodríguez)
         for (final query in [
+          'pedro',
+          'pedro rodriguez',
+          'diego costa',
           'ronaldo',
           'messi',
           'arda guler',

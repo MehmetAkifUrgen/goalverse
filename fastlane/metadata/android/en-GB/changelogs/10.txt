@@ -1,0 +1,4 @@
+• Balanced Football SOS turn timer (Normal: 35s, Easy: 45s, Hard: 25s).
+• Fixed Play Again flow after match completion.
+• Added new football players (Pedro, Diego Costa, Marcos Alonso).
+• UI and stability improvements.

@@ -131,7 +131,7 @@ class _PremiumPaywallPageState extends ConsumerState<PremiumPaywallPage> {
                 alignment: Alignment.centerRight,
                 child: ElevatedButton(
                   onPressed: () => Navigator.of(ctx).pop(),
-                  child: const Text('Kapat'),
+                  child: Text(AppLocalizations.of(ctx)?.close ?? 'OK'),
                 ),
               ),
             ],
@@ -676,7 +676,9 @@ class _SubscriptionPlanCard extends StatelessWidget {
                             borderRadius: AppRadius.pillBorder,
                           ),
                           child: Text(
-                            'AKTİF',
+                            MonetizationL10n(
+                              Localizations.localeOf(context).languageCode,
+                            ).tr('equipped_badge'),
                             style: AppTypography.label(
                               fontSize: 10,
                               color: AppColors.electricLime,

@@ -364,7 +364,8 @@ class FirebaseAuthRepository implements AuthRepository {
     ..addScope('email')
     ..addScope('name');
 
-  Future<OAuthCredential> _obtainNativeAppleCredential() async {
+  Future<({OAuthCredential credential, String? fullName})>
+  _obtainNativeAppleCredential() async {
     final rawNonce = _generateNonce();
     final nonce = _sha256ofString(rawNonce);
 
@@ -377,11 +378,25 @@ class FirebaseAuthRepository implements AuthRepository {
         nonce: nonce,
       );
 
-      return OAuthProvider('apple.com').credential(
-        idToken: appleCredential.identityToken,
+      final idToken = appleCredential.identityToken;
+      if (idToken == null || idToken.isEmpty) {
+        throw FirebaseAuthException(
+          code: 'apple-sign-in-failed',
+          message: 'Apple identity token alınamadı.',
+        );
+      }
+
+      final nameParts = [
+        appleCredential.givenName?.trim() ?? '',
+        appleCredential.familyName?.trim() ?? '',
+      ].where((s) => s.isNotEmpty).toList();
+      final fullName = nameParts.isNotEmpty ? nameParts.join(' ') : null;
+
+      final credential = OAuthProvider('apple.com').credential(
+        idToken: idToken,
         rawNonce: rawNonce,
-        accessToken: appleCredential.authorizationCode,
       );
+      return (credential: credential, fullName: fullName);
     } on SignInWithAppleAuthorizationException catch (e) {
       if (e.code == AuthorizationErrorCode.canceled) {
         throw FirebaseAuthException(
@@ -393,35 +408,83 @@ class FirebaseAuthRepository implements AuthRepository {
         code: 'apple-sign-in-failed',
         message: 'Apple ile giriş başarısız: ${e.message}',
       );
+    } on SignInWithAppleNotSupportedException catch (e) {
+      throw FirebaseAuthException(
+        code: 'apple-sign-in-failed',
+        message: 'Bu cihazda Apple ile giriş desteklenmiyor: ${e.message}',
+      );
+    } on PlatformException catch (e) {
+      if (e.code.toLowerCase().contains('cancel')) {
+        throw FirebaseAuthException(
+          code: 'aborted',
+          message: 'Apple ile giriş iptal edildi.',
+        );
+      }
+      throw FirebaseAuthException(
+        code: 'apple-sign-in-failed',
+        message: 'Apple ile giriş hatası: ${e.message ?? e.code}',
+      );
     }
   }
 
-  Future<void> _updateAppleDisplayNameIfMissing(UserCredential cred) async {
-    final user = cred.user;
+  Future<void> _updateAppleDisplayNameIfMissing(
+    User? user, {
+    String? appleFullName,
+  }) async {
     if (user == null) return;
-    if ((user.displayName ?? '').isEmpty && (user.email ?? '').isNotEmpty) {
-      await user.updateDisplayName(user.email!.split('@').first);
+    if (appleFullName != null && appleFullName.isNotEmpty) {
+      await user.updateDisplayName(appleFullName);
+      return;
+    }
+    if ((user.displayName ?? '').isEmpty) {
+      final email = user.email ?? '';
+      if (email.isNotEmpty && !email.endsWith('@privaterelay.appleid.com')) {
+        await user.updateDisplayName(email.split('@').first);
+      }
     }
   }
 
   @override
   Future<UserCredential> signInWithApple() async {
     UserCredential cred;
+    String? appleFullName;
+    final current = _auth.currentUser;
+
     if (kIsWeb) {
       cred = await _auth.signInWithPopup(_appleProvider);
     } else if (_isApplePlatform) {
-      final credential = await _obtainNativeAppleCredential();
-      cred = await _auth.signInWithCredential(credential);
+      final nativeResult = await _obtainNativeAppleCredential();
+      appleFullName = nativeResult.fullName;
+      if (current != null && current.isAnonymous) {
+        try {
+          cred = await current.linkWithCredential(nativeResult.credential);
+        } on FirebaseAuthException catch (e) {
+          if (e.code == 'credential-already-in-use') {
+            cred = await _auth.signInWithCredential(nativeResult.credential);
+          } else {
+            rethrow;
+          }
+        }
+      } else {
+        cred = await _auth.signInWithCredential(nativeResult.credential);
+      }
     } else {
       cred = await _auth.signInWithProvider(_appleProvider);
     }
-    await _updateAppleDisplayNameIfMissing(cred);
-    if (cred.user != null) {
+
+    await _updateAppleDisplayNameIfMissing(
+      cred.user,
+      appleFullName: appleFullName,
+    );
+    await cred.user?.reload();
+    final refreshedUser = _auth.currentUser ?? cred.user;
+    if (refreshedUser != null) {
       await _syncUserProfileToFirestore(
-        cred.user!,
+        refreshedUser,
+        explicitDisplayName: appleFullName,
         explicitProvider: 'apple.com',
       );
-      _manualReloadController.add(_firebaseUserToAppUser(_auth.currentUser));
+      _manualReloadController.add(_firebaseUserToAppUser(refreshedUser));
     }
     return cred;
   }
@@ -582,18 +645,25 @@ class FirebaseAuthRepository implements AuthRepository {
   @override
   Future<void> linkAnonymousWithApple() async {
     final user = _requireAnonymousUser();
+    String? appleFullName;
     if (kIsWeb) {
       await user.linkWithPopup(_appleProvider);
     } else if (_isApplePlatform) {
-      final credential = await _obtainNativeAppleCredential();
-      await user.linkWithCredential(credential);
+      final nativeResult = await _obtainNativeAppleCredential();
+      appleFullName = nativeResult.fullName;
+      await user.linkWithCredential(nativeResult.credential);
     } else {
       await user.linkWithProvider(_appleProvider);
     }
+    await _updateAppleDisplayNameIfMissing(
+      _auth.currentUser,
+      appleFullName: appleFullName,
+    );
     await user.reload();
     if (_auth.currentUser != null) {
       await _syncUserProfileToFirestore(
         _auth.currentUser!,
+        explicitDisplayName: appleFullName,
         explicitProvider: 'apple.com',
       );
       _manualReloadController.add(_firebaseUserToAppUser(_auth.currentUser));
@@ -664,6 +734,14 @@ class FirebaseAuthRepository implements AuthRepository {
       } catch (_) {
         // Proceed to delete; if token is still fresh, delete() will succeed.
       }
+    } else if (provider == 'apple.com' && _isApplePlatform) {
+      try {
+        final nativeResult = await _obtainNativeAppleCredential();
+        await user.reauthenticateWithCredential(nativeResult.credential);
+      } on FirebaseAuthException catch (e) {
+        if (e.code == 'aborted') rethrow;
+        // Proceed to delete if session is still fresh.
+      } catch (_) {}
     }
 
     // Delete user profile & leaderboard entry from Firestore first while still authenticated

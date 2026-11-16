@@ -972,5 +972,79 @@
   "winnerTitle": "Ganador",
   "@winnerTitle": {
     "description": "Winner title"
-  }
+  },
+  "appHeroSubtitle": "Únete al Universo Definitivo de Fútbol • Protege tu puntuación ELO y estadísticas en todos los dispositivos.",
+  "@appHeroSubtitle": {
+    "description": "Hero subtitle on auth screen"
+  },
+  "enterFullNamePrompt": "Introduce tu nombre completo (al menos 2 caracteres).",
+  "@enterFullNamePrompt": {
+    "description": "Validation for full name"
+  },
+  "passwordsDoNotMatch": "Las contraseñas no coinciden.",
+  "@passwordsDoNotMatch": {
+    "description": "Password mismatch error"
+  },
+  "pleaseReenterPassword": "Vuelve a introducir tu contraseña.",
+  "@pleaseReenterPassword": {
+    "description": "Re-enter password validation"
+  },
+  "acceptTermsRequired": "Debes aceptar los Términos de Servicio y la Política de Privacidad.",
+  "@acceptTermsRequired": {
+    "description": "Terms acceptance error"
+  },
+  "termsDialogTitle": "Goalverse Términos de Servicio y Privacidad",
+  "@termsDialogTitle": {
+    "description": "Terms dialog title"
+  },
+  "termsAgreeButton": "Leído y Aceptado",
+  "@termsAgreeButton": {
+    "description": "Terms dialog agree button"
+  },
+  "fullNameHint": "Introduce tu nombre y apellidos",
+  "@fullNameHint": {
+    "description": "Full name text field hint"
+  },
+  "fullNameLabel": "Nombre Completo",
+  "@fullNameLabel": {
+    "description": "Full name label"
+  },
+  "resetPasswordTitle": "Restablecer contraseña",
+  "forgotPasswordHeadline": "¿Olvidaste tu contraseña?",
+  "forgotPasswordInstruction": "Introduce el correo de tu cuenta y te enviaremos un enlace para restablecerla.",
+  "resetLinkSentTitle": "Enlace enviado",
+  "resetLinkSentBody": "Si existe una cuenta con {email}, se ha enviado un enlace de restablecimiento. Revisa tu bandeja de entrada.",
+  "verifyEmailTitle": "Verificar correo electrónico",
+  "signInWithDifferentAccount": "Iniciar sesión con otra cuenta",
+  "termsAndPrivacyDialogTitle": "Términos y Privacidad de Goalverse",
+  "termsAndPrivacyDialogBody": "Términos de Goalverse:\n\n1. Seguridad: Tus credenciales se gestionan de forma segura con Firebase Authentication.\n\n2. Datos de juego: Tu ELO, racha y nombre se guardan en Cloud Firestore.\n\n3. Eliminación: Puedes eliminar tu cuenta permanentemente en Ajustes.",
+  "acceptTermsButton": "He leído y acepto",
+  "bombPlayerAlreadyCalled": "¡{name} ya fue mencionado en esta ronda!",
+  "bombPlayerNotMatching": "¡{name} no cumple con esta regla!",
+  "bombCalledPlayersHeader": "JUGADORES NOMBRADOS EN ESTA RONDA:",
+  "bombNoPlayersYet": "Aún no hay jugadores. ¡Pasa la bomba rápido!",
+  "onlineRoomCodeLabel": "Sala: {code}",
+  "onlineRoundsFormat": "{total} Rondas • {wins} Victorias",
+  "liveBadge": "EN VIVO",
+  "roundScoreHeader": "MARCADOR DE RONDA",
+  "roundCompletedBadge": "RONDA {round} COMPLETADA",
+  "targetWinsLabel": "Objetivo: {wins}",
+  "roundIndicatorShort": "R{round}",
+  "errorWithDetails": "Error: {error}",
+  "commonPlayersHeader": "Jugadores en común ({count}):",
+  "brandLabel": "Marca",
+  "editProfileTooltip": "Editar perfil",
+  "pointsShortLabel": "{pts} pts",
+  "guessFootballerButton": "Adivinar futbolista",
+  "errorAppleSignInFailed": "No se pudo completar el inicio de sesión con Apple. Inténtalo de nuevo.",
+  "countryTurkey": "Turquía",
+  "countryBrazil": "Brasil",
+  "countryFrance": "Francia",
+  "countrySpain": "España",
+  "countryGermany": "Alemania",
+  "countryEngland": "Inglaterra",
+  "countryItaly": "Italia",
+  "countryArgentina": "Argentina",
+  "countryPortugal": "Portugal",
+  "countryNetherlands": "Países Bajos"
 }

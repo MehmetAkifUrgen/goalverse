@@ -1,0 +1,4 @@
+• Ausgewogene Zugzeit für Football SOS (Normal: 35s, Leicht: 45s, Schwer: 25s).
+• Fehler bei "Erneut spielen" nach Spielende behoben.
+• Neue Spieler hinzugefügt (Pedro, Diego Costa, Marcos Alonso).
+• UI- und Stabilitätsverbesserungen.

@@ -1,0 +1,4 @@
+• Tiempo de turno equilibrado en Football SOS (Normal: 35s, Fácil: 45s, Difícil: 25s).
+• Corregido el botón Jugar de nuevo al finalizar el partido.
+• Nuevos futbolistas añadidos (Pedro, Diego Costa, Marcos Alonso).
+• Mejoras de interfaz y estabilidad.

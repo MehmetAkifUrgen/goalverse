@@ -158,6 +158,7 @@ class _EmailVerificationScreenState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final user = ref.watch(currentUserProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final email = user?.email ?? '';
@@ -205,7 +206,7 @@ class _EmailVerificationScreenState
                       ),
                       const SizedBox(height: 18),
                       Text(
-                        'E-posta Adresini Doğrula',
+                        l10n.verifyEmailTitle,
                         textAlign: TextAlign.center,
                         style: AppTypography.sectionTitle(
                           fontSize: 26,
@@ -315,7 +316,7 @@ class _EmailVerificationScreenState
                       TextButton.icon(
                         onPressed: _handleSignOut,
                         icon: const Icon(Icons.logout_rounded, size: 17),
-                        label: const Text('Farklı Bir Hesapla Giriş Yap'),
+                        label: Text(l10n.signInWithDifferentAccount),
                       ),
                     ],
                   ),

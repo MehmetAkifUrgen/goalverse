@@ -144,12 +144,25 @@ class WebDataStore {
           continue;
         }
         seenNormNames.add(normKey);
-        final playerClubs =
-            _playerToHistory[parsed.id]
-                ?.map((h) => h.teamId)
-                .toSet()
-                .toList() ??
-            parsed.clubs;
+        final mergedClubs = <String>{
+          ...parsed.clubs,
+          ...?_playerToHistory[parsed.id]?.map((h) => h.teamId),
+        }.toList();
+        for (final clubId in mergedClubs) {
+          _teamToPlayers.putIfAbsent(clubId, () => <String>{}).add(parsed.id);
+        }
+        if (mergedClubs.length >= 2) {
+          for (var i = 0; i < mergedClubs.length; i++) {
+            for (var j = i + 1; j < mergedClubs.length; j++) {
+              final pair = [mergedClubs[i], mergedClubs[j]]..sort();
+              final pairKey = '${pair[0]}|${pair[1]}';
+              final list = _answerIndex.putIfAbsent(pairKey, () => <String>[]);
+              if (!list.contains(parsed.id)) {
+                list.add(parsed.id);
+              }
+            }
+          }
+        }
         _players.add(
           Player(
             id: parsed.id,
@@ -168,7 +181,7 @@ class WebDataStore {
             clGoals: parsed.clGoals,
             clues: parsed.clues,
             photoAssetPath: parsed.photoAssetPath,
-            clubs: playerClubs,
+            clubs: mergedClubs,
           ),
         );
       }
@@ -527,7 +540,16 @@ class _WebPlayerRepository implements PlayerRepository {
         .replaceAll('š', 's')
         .replaceAll('ž', 'z')
         .replaceAll('ø', 'o')
-        .replaceAll('ß', 'ss');
+        .replaceAll('ß', 'ss')
+        .replaceAll('ý', 'y')
+        .replaceAll('ÿ', 'y')
+        .replaceAll('ł', 'l')
+        .replaceAll('đ', 'd')
+        .replaceAll('ą', 'a')
+        .replaceAll('ę', 'e')
+        .replaceAll('ś', 's')
+        .replaceAll('ź', 'z')
+        .replaceAll('ż', 'z');
     return replaced
         .replaceAll(RegExp(r'[^a-z0-9\s]'), ' ')
         .trim()

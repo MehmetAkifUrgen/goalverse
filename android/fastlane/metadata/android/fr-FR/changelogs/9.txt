@@ -1,0 +1,4 @@
+• Durée du tour rééquilibrée dans Football SOS (Normal : 35s, Facile : 45s, Difficile : 25s).
+• Correction du bouton Rejouer après la fin du match.
+• Nouveaux joueurs ajoutés (Pedro, Diego Costa, Marcos Alonso).
+• Améliorations d'interface et de stabilité.

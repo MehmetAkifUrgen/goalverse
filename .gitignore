@@ -57,3 +57,4 @@ flutterfootbalquiz-*.json
 **/fastlane/Preview.html
 **/fastlane/test_output
 .env*
+!.env.example

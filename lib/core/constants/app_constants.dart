@@ -23,7 +23,7 @@ class AppConstants {
   static const String shareInviteMessageTr =
       'Goalverse evreninde seni düelloya davet ediyorum! Futbol bilgini kanıtla.';
 
-  static const int defaultTimerSeconds = 30;
+  static const int defaultTimerSeconds = 35;
   static const int minValidPlayersPerCell = 3;
   static const int initialRating = 1000;
   static const int datasetVersion = 5;

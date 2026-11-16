@@ -47,7 +47,7 @@ class OnlineMatchService {
     BoardGenerator? boardGenerator,
     String gameMode = 'sos',
     bool isPublic = false,
-    int turnDurationSeconds = 30,
+    int turnDurationSeconds = 35,
     int totalRounds = 3,
   }) async {
     final normalizedTotalRounds = (totalRounds == 5 || totalRounds == 1)
@@ -168,7 +168,7 @@ class OnlineMatchService {
     required String userName,
     required String gameMode,
     BoardGenerator? boardGenerator,
-    int turnDurationSeconds = 30,
+    int turnDurationSeconds = 35,
     int totalRounds = 3,
   }) async {
     final normalizedTotalRounds = (totalRounds == 5 || totalRounds == 1)
@@ -489,8 +489,11 @@ class OnlineMatchService {
 
       final isSeriesWon =
           p1RoundWins >= game.roundsToWin || p2RoundWins >= game.roundsToWin;
+      final isFinalRoundFinished =
+          game.roundNumber >= game.totalRounds && isRoundOver;
       final isSingleRoundFinished = game.totalRounds <= 1 && isRoundOver;
-      final isMatchFinished = isSeriesWon || isSingleRoundFinished;
+      final isMatchFinished =
+          isSeriesWon || isFinalRoundFinished || isSingleRoundFinished;
 
       final p1TotalCorrect = updatedCorrect[game.player1Id] ?? 0;
       final p2TotalCorrect = game.player2Id != null
@@ -506,9 +509,17 @@ class OnlineMatchService {
       if (isMatchFinished) {
         nextStatus = 'finished';
         nextRoundStatus = 'finished';
-        matchWinnerId = roundWinnerId;
+        if (isSeriesWon) {
+          matchWinnerId = roundWinnerId;
+        } else if (p1RoundWins > p2RoundWins) {
+          matchWinnerId = game.player1Id;
+        } else if (game.player2Id != null && p2RoundWins > p1RoundWins) {
+          matchWinnerId = game.player2Id;
+        } else {
+          matchWinnerId = 'draw';
+        }
         nextTurn = null;
-        feedback = roundWinnerId == 'draw'
+        feedback = matchWinnerId == 'draw'
             ? 'Tur ve maç berabere tamamlandı!'
             : '$actorName seriyi kazandı!';
       } else if (isRoundOver) {
@@ -837,17 +848,39 @@ class OnlineMatchService {
             roundNumber: game.roundNumber,
           ).toMap(),
         ];
-        transaction.update(gameRef, {
-          'drawOffer': acceptedOffer.toMap(),
-          'moveHistory': updatedHistory,
-          'status': 'finished',
-          'roundStatus': 'finished',
-          'winnerId': 'draw',
-          'currentTurn': null,
-          'lastMoveTimestamp': nowMs,
-          'feedbackMessage':
-              'Beraberlik teklifi kabul edildi! Maç berabere bitti.',
-        });
+        final isLastOrSingleRound =
+            game.totalRounds <= 1 || game.roundNumber >= game.totalRounds;
+        if (isLastOrSingleRound) {
+          String matchWinnerId = 'draw';
+          if (game.player1RoundWins > game.player2RoundWins) {
+            matchWinnerId = game.player1Id;
+          } else if (game.player2Id != null &&
+              game.player2RoundWins > game.player1RoundWins) {
+            matchWinnerId = game.player2Id!;
+          }
+          transaction.update(gameRef, {
+            'drawOffer': acceptedOffer.toMap(),
+            'moveHistory': updatedHistory,
+            'status': 'finished',
+            'roundStatus': 'finished',
+            'winnerId': matchWinnerId,
+            'currentTurn': null,
+            'lastMoveTimestamp': nowMs,
+            'feedbackMessage':
+                'Beraberlik teklifi kabul edildi! Maç tamamlandı.',
+          });
+        } else {
+          transaction.update(gameRef, {
+            'drawOffer': acceptedOffer.toMap(),
+            'moveHistory': updatedHistory,
+            'status': 'playing',
+            'roundStatus': 'round_summary',
+            'lastRoundWinnerId': 'draw',
+            'lastMoveTimestamp': nowMs,
+            'feedbackMessage':
+                'Beraberlik teklifi kabul edildi! Tur ${game.roundNumber} berabere bitti, yeni tur hazırlanıyor.',
+          });
+        }
       } else {
         final rejectedOffer = OnlineDrawOffer(
           fromUserId: offer.fromUserId,

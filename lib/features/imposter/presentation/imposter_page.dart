@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/providers/settings_and_stats_provider.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/team_name_resolver.dart';
 import '../../../data/repositories/web_data_store.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../game/data/online_match_service.dart';
@@ -251,8 +252,14 @@ class _ImposterPageState extends ConsumerState<ImposterPage> {
                 l10n != null
                     ? l10n.neverPlayedForTeamExplanation(
                         imposterPlayer.name,
-                        _puzzle!.targetTeam.name,
-                        imposterPlayer.clubs.join(', '),
+                        TeamNameResolver.resolveTeamName(
+                          _puzzle!.targetTeam.id,
+                          lang: Localizations.localeOf(ctx).languageCode,
+                        ),
+                        TeamNameResolver.formatClubs(
+                          imposterPlayer.clubs,
+                          lang: Localizations.localeOf(ctx).languageCode,
+                        ),
                       )
                     : _puzzle!.explanation,
                 textAlign: TextAlign.center,
@@ -347,7 +354,7 @@ class _ImposterPageState extends ConsumerState<ImposterPage> {
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _error != null
-          ? Center(child: Text('Hata: $_error'))
+          ? Center(child: Text(l10n?.errorWithDetails(_error!) ?? 'Error: $_error'))
           : SafeArea(
               child: Center(
                 child: ConstrainedBox(

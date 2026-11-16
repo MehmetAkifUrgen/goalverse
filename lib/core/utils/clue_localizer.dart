@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../data/models/freezed/entity_models.dart';
 import '../../l10n/app_localizations.dart';
+import 'team_name_resolver.dart';
 import '../theme/app_theme.dart';
 import 'trivia_en.dart';
 
@@ -92,11 +93,16 @@ class ClueLocalizer {
 
   /// Clue 2: Clubs played for
   static String _buildClue2(Player player, String lang, AppLocalizations? l10n) {
+    final clue2Fallback = player.clues.length > 2
+        ? player.clues[2].replaceFirst(RegExp(r'^[^\:]+\:\s*'), '')
+        : '';
     final clubs = player.clubs.isNotEmpty
-        ? player.clubs.join(', ')
-        : (player.clues.length > 2
-            ? player.clues[2].replaceFirst(RegExp(r'^[^\:]+\:\s*'), '')
-            : '');
+        ? TeamNameResolver.formatClubs(
+            player.clubs,
+            lang: lang,
+            fallbackText: clue2Fallback,
+          )
+        : clue2Fallback;
 
     if (l10n != null) {
       return l10n.clueClubsPlayed(clubs);
@@ -256,3 +262,4 @@ class ClueLocalizer {
     return pos.isNotEmpty ? pos : '-';
   }
 }
+

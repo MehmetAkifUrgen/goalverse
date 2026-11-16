@@ -13,6 +13,7 @@ import '../../../core/providers/settings_and_stats_provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/stadium_visuals.dart';
 import '../../../data/models/freezed/entity_models.dart';
+import '../../../data/repositories/web_data_store.dart';
 import '../engine/board_generator.dart';
 import '../engine/game_engine.dart';
 import '../engine/game_timer.dart';
@@ -54,6 +55,7 @@ class _GamePageState extends ConsumerState<GamePage> {
   bool _gameOverDialogShown = false;
   bool _wasTrailing = false;
   bool _unlockedRareThisMatch = false;
+  int _initGeneration = 0;
 
   late bool _isVsAi;
 
@@ -96,10 +98,15 @@ class _GamePageState extends ConsumerState<GamePage> {
   }
 
   Future<void> _init() async {
+    final gen = ++_initGeneration;
     _timerSub?.cancel();
     _timerExpiredSub?.cancel();
     _timer?.dispose();
-    _engine?.removeListener(_onEngineChanged);
+    _timer = null;
+    final oldEngine = _engine;
+    _engine = null;
+    oldEngine?.removeListener(_onEngineChanged);
+    oldEngine?.dispose();
 
     final settings = ref.read(appSettingsProvider);
     final turnSec = settings.turnSeconds;
@@ -109,23 +116,26 @@ class _GamePageState extends ConsumerState<GamePage> {
       _ => Difficulty.medium,
     };
 
-    setState(() {
-      _loading = true;
-      _error = null;
-      _statusMessage = null;
-      _aiThinking = false;
-      _gameOverDialogShown = false;
-      _wasTrailing = false;
-      _unlockedRareThisMatch = false;
-      _selectedCellIndex = null;
-      _totalTurnSeconds = turnSec;
-      _remaining = turnSec;
-      _nowMs = DateTime.now().millisecondsSinceEpoch;
-    });
+    if (mounted) {
+      setState(() {
+        _loading = true;
+        _error = null;
+        _statusMessage = null;
+        _aiThinking = false;
+        _gameOverDialogShown = false;
+        _wasTrailing = false;
+        _unlockedRareThisMatch = false;
+        _selectedCellIndex = null;
+        _totalTurnSeconds = turnSec;
+        _remaining = turnSec;
+        _nowMs = DateTime.now().millisecondsSinceEpoch;
+      });
+    }
 
     final isarAsync = ref.read(isarDatabaseProvider.future);
     try {
       await isarAsync;
+      if (!mounted || gen != _initGeneration) return;
       final teamRepo = ref.read(teamRepositoryProvider);
       final answerValidator = ref.read(answerValidatorRepositoryProvider);
       final generator = BoardGenerator(
@@ -136,6 +146,7 @@ class _GamePageState extends ConsumerState<GamePage> {
         count: max(_selectedTotalRounds + 3, 6),
         difficulty: boardDiff,
       );
+      if (!mounted || gen != _initGeneration) return;
       _roundBoards = boards;
       final board = boards.first;
       const localUserId = 'local-player-1';
@@ -149,15 +160,16 @@ class _GamePageState extends ConsumerState<GamePage> {
         totalRounds: _selectedTotalRounds,
         roundsToWin: (_selectedTotalRounds ~/ 2) + 1,
       );
-      engine.addListener(_onEngineChanged);
-      engine.startGame();
 
       final timer = GameTimer(totalSeconds: turnSec);
       _timerSub = timer.tickStream.listen((sec) {
-        if (mounted) setState(() => _remaining = sec);
+        if (mounted && gen == _initGeneration) {
+          setState(() => _remaining = sec);
+        }
       });
       _timerExpiredSub = timer.expiredStream.listen((_) {
         if (mounted &&
+            gen == _initGeneration &&
             _engine?.state.status == GameStatus.playing &&
             !(_engine?.state.isRoundSummary ?? false)) {
           ref.read(appSettingsProvider.notifier).triggerErrorHaptic();
@@ -173,19 +185,24 @@ class _GamePageState extends ConsumerState<GamePage> {
           _checkAndTriggerAiTurn();
         }
       });
+
+      _engine = engine;
+      _timer = timer;
+      engine.addListener(_onEngineChanged);
+      engine.startGame();
       timer.start();
 
       setState(() {
-        _engine = engine;
-        _timer = timer;
         _loading = false;
       });
     } catch (e, st) {
       debugPrint('Game init error: $e\n$st');
-      setState(() {
-        _error = e.toString();
-        _loading = false;
-      });
+      if (mounted && gen == _initGeneration) {
+        setState(() {
+          _error = e.toString();
+          _loading = false;
+        });
+      }
     }
   }
 
@@ -345,6 +362,7 @@ class _GamePageState extends ConsumerState<GamePage> {
   }
 
   Future<void> _checkAndTriggerAiTurn() async {
+    final gen = _initGeneration;
     final engine = _engine;
     if (!_isVsAi || engine == null) return;
     if (engine.state.status != GameStatus.playing ||
@@ -357,8 +375,13 @@ class _GamePageState extends ConsumerState<GamePage> {
     setState(() => _aiThinking = true);
     await Future.delayed(const Duration(milliseconds: 850));
     if (!mounted ||
+        gen != _initGeneration ||
+        _engine != engine ||
         engine.state.status != GameStatus.playing ||
         engine.state.isRoundSummary) {
+      if (mounted && gen == _initGeneration && _aiThinking) {
+        setState(() => _aiThinking = false);
+      }
       return;
     }
 
@@ -410,7 +433,7 @@ class _GamePageState extends ConsumerState<GamePage> {
       }
     }
 
-    if (!mounted) return;
+    if (!mounted || gen != _initGeneration || _engine != engine) return;
     final l10n = AppLocalizations.of(context);
     setState(() {
       _aiThinking = false;
@@ -565,9 +588,17 @@ class _GamePageState extends ConsumerState<GamePage> {
                             : (_isVsAi
                                   ? '${l10n.scoreboardBot} (O)'
                                   : '${l10n.scoreboardPlayer2} (O)');
+                        final resolvedPlayerName = item.playerName ??
+                            (item.playerId != null
+                                ? WebDataStore.instance.players
+                                    .where((p) => p.id == item.playerId)
+                                    .map((p) => p.name)
+                                    .firstOrNull
+                                : null) ??
+                            '';
                         final label = switch (item.type) {
                           'move' =>
-                            '⚽ [${l10n.roundLabel} ${item.roundNumber}] $actor: ${item.playerName ?? item.playerId ?? ''} (${l10n.yourTurnSelectCell.split(' ').last} ${(item.cellIndex ?? 0) + 1})',
+                            '⚽ [${l10n.roundLabel} ${item.roundNumber}] $actor: $resolvedPlayerName (${l10n.yourTurnSelectCell.split(' ').last} ${(item.cellIndex ?? 0) + 1})',
                           'pass' =>
                             '⏭️ [${l10n.roundLabel} ${item.roundNumber}] ${l10n.playerPassedTurn(actor)}',
                           'timeout' =>
@@ -958,12 +989,13 @@ class _GamePageState extends ConsumerState<GamePage> {
             child: Text(l10n.close),
           ),
           ElevatedButton.icon(
+            key: const Key('game_over_play_again_button'),
             onPressed: () {
               Navigator.of(ctx).pop();
               _init();
             },
             icon: const Icon(Icons.replay_rounded, size: 18),
-            label: const Text('Tekrar Oyna'),
+            label: Text(l10n.playAgainButton),
           ),
         ],
       ),
@@ -1259,6 +1291,14 @@ class _GamePageState extends ConsumerState<GamePage> {
                       ),
                     ],
                   ),
+                ] else if (state.status != GameStatus.playing) ...[
+                  const SizedBox(height: 8),
+                  ElevatedButton.icon(
+                    key: const Key('inline_play_again_button'),
+                    onPressed: _init,
+                    icon: const Icon(Icons.replay_rounded, size: 18),
+                    label: Text(l10n.playAgainButton),
+                  ),
                 ],
                 // Active Draw Offer Banner (Accept / Reject)
                 if (hasActiveOffer && state.drawOffer != null) ...[
@@ -1386,7 +1426,7 @@ class _GamePageState extends ConsumerState<GamePage> {
                                                   ),
                                                   const SizedBox(height: 2),
                                                   Text(
-                                                    'T${state.roundNumber}',
+                                                    l10n.roundIndicatorShort(state.roundNumber),
                                                     style:
                                                         AppTheme.scoreboardNumberStyle(
                                                           fontSize:
@@ -1576,9 +1616,10 @@ class _GamePageState extends ConsumerState<GamePage> {
     AppLocalizations l10n,
   ) {
     final offer = state.drawOffer!;
+    final canRespond = !(_isVsAi && offer.fromUserId == 'local-player-1');
     final senderName = offer.fromUserId == 'local-player-1'
-        ? (_isVsAi ? 'Sen' : 'Oyuncu 1')
-        : (_isVsAi ? 'Bot' : 'Oyuncu 2');
+        ? (_isVsAi ? l10n.scoreboardYou : l10n.scoreboardPlayer1)
+        : (_isVsAi ? l10n.scoreboardBot : l10n.scoreboardPlayer2);
 
     return Container(
       key: const Key('local_draw_offer_banner'),
@@ -1605,22 +1646,24 @@ class _GamePageState extends ConsumerState<GamePage> {
               ),
             ),
           ),
-          const SizedBox(width: 8),
-          OutlinedButton(
-            key: const Key('local_reject_draw_button'),
-            onPressed: () => _onRespondToDrawOffer(false),
-            child: Text(l10n.rejectDraw),
-          ),
-          const SizedBox(width: 8),
-          ElevatedButton(
-            key: const Key('local_accept_draw_button'),
-            onPressed: () => _onRespondToDrawOffer(true),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.electricLime,
-              foregroundColor: AppColors.stadiumNight,
+          if (canRespond) ...[
+            const SizedBox(width: 8),
+            OutlinedButton(
+              key: const Key('local_reject_draw_button'),
+              onPressed: () => _onRespondToDrawOffer(false),
+              child: Text(l10n.rejectDraw),
             ),
-            child: Text(l10n.acceptDraw),
-          ),
+            const SizedBox(width: 8),
+            ElevatedButton(
+              key: const Key('local_accept_draw_button'),
+              onPressed: () => _onRespondToDrawOffer(true),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.electricLime,
+                foregroundColor: AppColors.stadiumNight,
+              ),
+              child: Text(l10n.acceptDraw),
+            ),
+          ],
         ],
       ),
     );

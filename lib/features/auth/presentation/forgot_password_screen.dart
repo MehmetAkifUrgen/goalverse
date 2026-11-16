@@ -172,7 +172,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Şifre Sıfırlama'),
+        title: Text(l10n.resetPasswordTitle),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded),
           onPressed: _closeOrBack,
@@ -221,7 +221,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Şifreni mi Unuttun?',
+                      l10n.forgotPasswordHeadline,
                       style: AppTypography.modeTitle(
                         fontSize: 22,
                         color: isDark
@@ -230,7 +230,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                       ),
                     ),
                     Text(
-                      'Hesabına ait e-posta adresini gir, şifre sıfırlama bağlantısını gönderelim.',
+                      l10n.forgotPasswordInstruction,
                       style: AppTypography.description(
                         fontSize: 12.5,
                         color: isDark
@@ -316,6 +316,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   }
 
   Widget _buildSuccessView(bool isDark) {
+    final l10n = AppLocalizations.of(context)!;
     final email = _emailController.text.trim();
     return Column(
       key: const ValueKey('forgot_password_success'),
@@ -343,7 +344,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         ),
         const SizedBox(height: 16),
         Text(
-          'Sıfırlama Bağlantısı Gönderildi',
+          l10n.resetLinkSentTitle,
           textAlign: TextAlign.center,
           style: AppTypography.modeTitle(
             fontSize: 23,
@@ -352,7 +353,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         ),
         const SizedBox(height: 8),
         Text(
-          '$email adresiyle kayıtlı bir hesap bulunuyorsa şifre sıfırlama bağlantısı gönderildi. Lütfen gelen kutunu ve gereksiz (spam) klasörünü kontrol et.',
+          l10n.resetLinkSentBody(email),
           textAlign: TextAlign.center,
           style: AppTypography.description(
             fontSize: 13.5,
@@ -361,7 +362,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         ),
         const SizedBox(height: 22),
         ArenaButton(
-          label: 'Giriş Ekranına Dön',
+          label: l10n.signInWithDifferentAccount,
           icon: Icons.login_rounded,
           expand: true,
           onTap: _closeOrBack,

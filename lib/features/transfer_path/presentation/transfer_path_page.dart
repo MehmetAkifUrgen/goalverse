@@ -366,7 +366,7 @@ class _TransferPathPageState extends ConsumerState<TransferPathPage> {
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _error != null
-          ? Center(child: Text('Hata: $_error'))
+          ? Center(child: Text(l10n?.errorWithDetails(_error!) ?? 'Error: $_error'))
           : SafeArea(
               child: Center(
                 child: ConstrainedBox(

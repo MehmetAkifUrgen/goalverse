@@ -280,7 +280,7 @@ class _DailyChallengePageState extends ConsumerState<DailyChallengePage> {
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _error != null
-          ? Center(child: Text('Hata: $_error'))
+          ? Center(child: Text(l10n.errorWithDetails(_error!)))
           : Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 740),
@@ -623,7 +623,7 @@ class _DailyChallengePageState extends ConsumerState<DailyChallengePage> {
             ElevatedButton.icon(
               onPressed: _pickPlayerForStage3,
               icon: const Icon(Icons.search_rounded),
-              label: const Text('Futbolcuyu Tahmin Et'),
+              label: Text(l10n?.guessFootballerButton ?? 'Guess Footballer'),
             ),
           ],
         );
@@ -711,7 +711,7 @@ class _DailyChallengePageState extends ConsumerState<DailyChallengePage> {
                         style: const TextStyle(fontWeight: FontWeight.w800),
                       ),
                       trailing: Text(
-                        '$pts Puan',
+                        l10n.pointsShortLabel(pts),
                         style: const TextStyle(
                           fontWeight: FontWeight.w900,
                           fontSize: 15,

@@ -27,9 +27,9 @@ class AppSettingsState {
   });
 
   int get turnSeconds => switch (difficulty) {
-    'easy' => 25,
-    'hard' => 12,
-    _ => 18,
+    'easy' => 45,
+    'hard' => 25,
+    _ => 35,
   };
 
   double get scoreMultiplier => switch (difficulty) {

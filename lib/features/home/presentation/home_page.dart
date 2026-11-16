@@ -10,6 +10,7 @@ import '../../../core/monetization/premium_service.dart';
 import '../../../core/providers/auth_providers.dart';
 import '../../../core/providers/leaderboard_provider.dart';
 import '../../../core/providers/settings_and_stats_provider.dart';
+import '../../../core/services/app_update_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/stadium_visuals.dart';
 import '../../game/presentation/online_lobby_dialog.dart';
@@ -82,7 +83,8 @@ class HomePage extends ConsumerWidget {
       backgroundColor: isDark
           ? AppColors.background
           : AppColors.lightBackground,
-      body: StadiumPitchBackground(
+      body: _UpdateCheckTrigger(
+        child: StadiumPitchBackground(
         child: SafeArea(
           bottom: false,
           child: Align(
@@ -439,6 +441,7 @@ class HomePage extends ConsumerWidget {
               ),
             ),
           ),
+        ),
         ),
       ),
       bottomNavigationBar: GoalverseBottomNav(
@@ -2224,4 +2227,27 @@ class _MonetizationQuickBar extends ConsumerWidget {
       ],
     );
   }
+}
+
+class _UpdateCheckTrigger extends StatefulWidget {
+  final Widget child;
+  const _UpdateCheckTrigger({required this.child});
+
+  @override
+  State<_UpdateCheckTrigger> createState() => _UpdateCheckTriggerState();
+}
+
+class _UpdateCheckTriggerState extends State<_UpdateCheckTrigger> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        AppUpdateService.checkAndShowIfNeeded(context);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

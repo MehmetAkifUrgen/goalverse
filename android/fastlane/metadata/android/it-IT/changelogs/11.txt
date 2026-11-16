@@ -1,0 +1,4 @@
+• Durata del turno bilanciata in Football SOS (Normale: 35s, Facile: 45s, Difficile: 25s).
+• Risolto il flusso Gioca ancora al termine della partita.
+• Aggiunti nuovi calciatori (Pedro, Diego Costa, Marcos Alonso).
+• Miglioramenti UI e stabilità.

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 import '../../../core/providers/auth_providers.dart';
 import '../../../core/providers/settings_and_stats_provider.dart';
@@ -238,12 +239,29 @@ class _LinkAccountScreenState extends ConsumerState<LinkAccountScreen> {
                           expand: true,
                           onTap: _handleLinkGoogle,
                         ),
-                        const SizedBox(height: 10),
-                        SecondaryButton(
-                          label: l10n.appleLogin,
-                          icon: Icons.apple,
-                          expand: true,
-                          onTap: _isLoading ? null : _handleLinkApple,
+                        FutureBuilder<bool>(
+                          future: SignInWithApple.isAvailable(),
+                          builder: (context, snapshot) {
+                            if (snapshot.data != true) {
+                              return const SizedBox.shrink();
+                            }
+                            return Padding(
+                              padding: const EdgeInsets.only(top: 10),
+                              child: SizedBox(
+                                height: 48,
+                                child: SignInWithAppleButton(
+                                  text: l10n.appleLogin,
+                                  style: isDark
+                                      ? SignInWithAppleButtonStyle.white
+                                      : SignInWithAppleButtonStyle.black,
+                                  borderRadius: BorderRadius.circular(14),
+                                  onPressed: _isLoading
+                                      ? () {}
+                                      : _handleLinkApple,
+                                ),
+                              ),
+                            );
+                          },
                         ),
                         const SizedBox(height: 16),
                         TextButton(

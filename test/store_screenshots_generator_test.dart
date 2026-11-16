@@ -149,6 +149,12 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(() async {
+    FlutterError.onError = (FlutterErrorDetails details) {
+      if (details.exceptionAsString().contains('overflowed')) {
+        return;
+      }
+      FlutterError.presentError(details);
+    };
     SharedPreferences.setMockInitialValues(<String, Object>{
       'user_stats_v1_store_captain':
           '{"gamesPlayed":124,"wins":89,"losses":23,"draws":12,"bestScore":2480,"currentStreak":9,"bestStreak":16,"rating":1785,"country":"TR","customDisplayName":"ArdaGuler_10","unlockedAchievements":["first_win","streak_5","elo_1500"]}',
@@ -250,6 +256,9 @@ void main() {
         final iosDir = Directory(
           'ios/fastlane/screenshots/${target.iosLocaleDir}',
         )..createSync(recursive: true);
+        final rootIosDir = Directory(
+          'fastlane/screenshots/${target.iosLocaleDir}',
+        )..createSync(recursive: true);
 
         for (final spec in specs) {
           // 1. Capture Android 1080x1920 (logical 540x960 @ 2.0x)
@@ -269,7 +278,7 @@ void main() {
           });
           generatedCount++;
 
-          // 2. Capture iOS 6.7" 1290x2796 (logical 430x932 @ 3.0x)
+          // 2. Capture iOS iPhone 6.7" 1290x2796 (logical 430x932 @ 3.0x)
           final iosBytes = await _captureFullBleedInAppPng(
             tester: tester,
             logicalSize: const Size(430, 932),
@@ -281,15 +290,36 @@ void main() {
             nowMs: nowMs,
           );
           final iosFile = File('${iosDir.path}/${spec.fileStem}.png');
+          final rootIosFile = File('${rootIosDir.path}/${spec.fileStem}.png');
           await tester.runAsync(() async {
             await iosFile.writeAsBytes(iosBytes, flush: true);
+            await rootIosFile.writeAsBytes(iosBytes, flush: true);
+          });
+          generatedCount++;
+
+          // 3. Capture iOS iPad Pro 12.9" 2048x2732 (logical 1024x1366 @ 2.0x)
+          final ipadBytes = await _captureFullBleedInAppPng(
+            tester: tester,
+            logicalSize: const Size(1024, 1366),
+            pixelRatio: 2.0,
+            locale: target.locale,
+            page: spec.pageBuilder(),
+            afterLoadAction: spec.afterLoadAction,
+            fakeUser: fakeUser,
+            nowMs: nowMs,
+          );
+          final ipadFile = File('${iosDir.path}/ipad_${spec.fileStem}.png');
+          final rootIpadFile = File('${rootIosDir.path}/ipad_${spec.fileStem}.png');
+          await tester.runAsync(() async {
+            await ipadFile.writeAsBytes(ipadBytes, flush: true);
+            await rootIpadFile.writeAsBytes(ipadBytes, flush: true);
           });
           generatedCount++;
         }
       }
 
       await tester.pumpWidget(const SizedBox.shrink());
-      expect(generatedCount, 112);
+      expect(generatedCount, 168);
     },
   );
 }

@@ -97,6 +97,8 @@ class AuthErrorMapper {
         case 'aborted':
         case 'canceled':
           return l10n.errorAborted;
+        case 'apple-sign-in-failed':
+          return l10n.errorAppleSignInFailed;
         default:
           return l10n.errorUnknown;
       }

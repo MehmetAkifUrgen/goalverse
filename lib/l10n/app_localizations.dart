@@ -2773,6 +2773,288 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Winner'**
   String get winnerTitle;
+
+  /// Hero subtitle on auth screen
+  ///
+  /// In en, this message translates to:
+  /// **'Join the Ultimate Football Game Universe • Protect your ELO rating and career stats across all devices.'**
+  String get appHeroSubtitle;
+
+  /// Validation for full name
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your full name (at least 2 characters).'**
+  String get enterFullNamePrompt;
+
+  /// Password mismatch error
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords do not match.'**
+  String get passwordsDoNotMatch;
+
+  /// Re-enter password validation
+  ///
+  /// In en, this message translates to:
+  /// **'Please re-enter your password.'**
+  String get pleaseReenterPassword;
+
+  /// Terms acceptance error
+  ///
+  /// In en, this message translates to:
+  /// **'You must accept the Terms of Service and Privacy Policy to create an account.'**
+  String get acceptTermsRequired;
+
+  /// Terms dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Goalverse Terms of Service & Privacy'**
+  String get termsDialogTitle;
+
+  /// Terms dialog agree button
+  ///
+  /// In en, this message translates to:
+  /// **'I Read and Agree'**
+  String get termsAgreeButton;
+
+  /// Full name text field hint
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your full name'**
+  String get fullNameHint;
+
+  /// Full name label
+  ///
+  /// In en, this message translates to:
+  /// **'Full Name'**
+  String get fullNameLabel;
+
+  /// No description provided for @resetPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Password'**
+  String get resetPasswordTitle;
+
+  /// No description provided for @forgotPasswordHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot Your Password?'**
+  String get forgotPasswordHeadline;
+
+  /// No description provided for @forgotPasswordInstruction.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the email address associated with your account and we will send you a password reset link.'**
+  String get forgotPasswordInstruction;
+
+  /// No description provided for @resetLinkSentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Link Sent'**
+  String get resetLinkSentTitle;
+
+  /// No description provided for @resetLinkSentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'If an account exists with {email}, a password reset link has been sent. Please check your inbox and spam folder.'**
+  String resetLinkSentBody(String email);
+
+  /// No description provided for @verifyEmailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify Email Address'**
+  String get verifyEmailTitle;
+
+  /// No description provided for @signInWithDifferentAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign In With a Different Account'**
+  String get signInWithDifferentAccount;
+
+  /// No description provided for @termsAndPrivacyDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Goalverse Terms of Service & Privacy'**
+  String get termsAndPrivacyDialogTitle;
+
+  /// No description provided for @termsAndPrivacyDialogBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Goalverse Terms of Service:\n\n1. Account Security: Your credentials are securely managed via Firebase Authentication.\n\n2. Game Data: Your ELO rating, win streak, and display name are stored in Cloud Firestore for leaderboards and cross-device sync.\n\n3. Account Deletion: You can permanently delete your account and all associated data anytime in Settings.'**
+  String get termsAndPrivacyDialogBody;
+
+  /// No description provided for @acceptTermsButton.
+  ///
+  /// In en, this message translates to:
+  /// **'I Have Read & Accept'**
+  String get acceptTermsButton;
+
+  /// No description provided for @bombPlayerAlreadyCalled.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has already been called this round!'**
+  String bombPlayerAlreadyCalled(String name);
+
+  /// No description provided for @bombPlayerNotMatching.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} does not match this rule!'**
+  String bombPlayerNotMatching(String name);
+
+  /// No description provided for @bombCalledPlayersHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'PLAYERS CALLED THIS ROUND (NO REPEATS):'**
+  String get bombCalledPlayersHeader;
+
+  /// No description provided for @bombNoPlayersYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No players called yet. Pass the bomb quickly!'**
+  String get bombNoPlayersYet;
+
+  /// No description provided for @onlineRoomCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Room: {code}'**
+  String onlineRoomCodeLabel(String code);
+
+  /// No description provided for @onlineRoundsFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'{total} Rounds • {wins} Wins'**
+  String onlineRoundsFormat(int total, int wins);
+
+  /// No description provided for @liveBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'LIVE'**
+  String get liveBadge;
+
+  /// No description provided for @roundScoreHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'ROUND SCORE'**
+  String get roundScoreHeader;
+
+  /// No description provided for @roundCompletedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'ROUND {round} COMPLETED'**
+  String roundCompletedBadge(int round);
+
+  /// No description provided for @targetWinsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Target: {wins}'**
+  String targetWinsLabel(int wins);
+
+  /// No description provided for @roundIndicatorShort.
+  ///
+  /// In en, this message translates to:
+  /// **'R{round}'**
+  String roundIndicatorShort(int round);
+
+  /// No description provided for @errorWithDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Error: {error}'**
+  String errorWithDetails(String error);
+
+  /// No description provided for @commonPlayersHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Common Players ({count}):'**
+  String commonPlayersHeader(int count);
+
+  /// No description provided for @brandLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Brand'**
+  String get brandLabel;
+
+  /// No description provided for @editProfileTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Profile'**
+  String get editProfileTooltip;
+
+  /// No description provided for @pointsShortLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{pts} pts'**
+  String pointsShortLabel(int pts);
+
+  /// No description provided for @guessFootballerButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Guess Footballer'**
+  String get guessFootballerButton;
+
+  /// No description provided for @errorAppleSignInFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Apple sign-in could not be completed. Please try again.'**
+  String get errorAppleSignInFailed;
+
+  /// No description provided for @countryTurkey.
+  ///
+  /// In en, this message translates to:
+  /// **'Turkey'**
+  String get countryTurkey;
+
+  /// No description provided for @countryBrazil.
+  ///
+  /// In en, this message translates to:
+  /// **'Brazil'**
+  String get countryBrazil;
+
+  /// No description provided for @countryFrance.
+  ///
+  /// In en, this message translates to:
+  /// **'France'**
+  String get countryFrance;
+
+  /// No description provided for @countrySpain.
+  ///
+  /// In en, this message translates to:
+  /// **'Spain'**
+  String get countrySpain;
+
+  /// No description provided for @countryGermany.
+  ///
+  /// In en, this message translates to:
+  /// **'Germany'**
+  String get countryGermany;
+
+  /// No description provided for @countryEngland.
+  ///
+  /// In en, this message translates to:
+  /// **'England'**
+  String get countryEngland;
+
+  /// No description provided for @countryItaly.
+  ///
+  /// In en, this message translates to:
+  /// **'Italy'**
+  String get countryItaly;
+
+  /// No description provided for @countryArgentina.
+  ///
+  /// In en, this message translates to:
+  /// **'Argentina'**
+  String get countryArgentina;
+
+  /// No description provided for @countryPortugal.
+  ///
+  /// In en, this message translates to:
+  /// **'Portugal'**
+  String get countryPortugal;
+
+  /// No description provided for @countryNetherlands.
+  ///
+  /// In en, this message translates to:
+  /// **'Netherlands'**
+  String get countryNetherlands;
 }
 
 class _AppLocalizationsDelegate

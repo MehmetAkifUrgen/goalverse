@@ -330,7 +330,7 @@ class GameEngine extends ChangeNotifier {
   /// Advances the series to the next round with a fresh 3x3 [nextBoard],
   /// resetting per-round pass counters (2 per player) and alternating the starting player.
   void startNextRound(GeneratedBoard nextBoard) {
-    if (_state.status == GameStatus.won || _state.endedByDrawOffer) return;
+    if (_state.status != GameStatus.playing || !_state.isRoundSummary) return;
 
     _state.roundNumber += 1;
     _state.boardId = nextBoard.boardId;
@@ -339,6 +339,7 @@ class GameEngine extends ChangeNotifier {
     _state.winningLine = const [];
     _state.isRoundSummary = false;
     _state.lastRoundWinnerId = null;
+    _state.drawOffer = null;
     _state.status = GameStatus.playing;
     for (final uid in _state.playerOrder) {
       _state.passesUsed[uid] = 0;
@@ -347,6 +348,65 @@ class GameEngine extends ChangeNotifier {
     _state.currentTurnIndex =
         (_state.roundNumber - 1) % _state.playerOrder.length;
     notifyListeners();
+  }
+
+  /// Advances only the turn to the next player without ending the round or match.
+  void endTurn() {
+    if (_state.status != GameStatus.playing || _state.isRoundSummary) return;
+    _state.currentTurnIndex++;
+  }
+
+  /// Ends only the current round; calls [endGame] if and only if series win
+  /// conditions or final-round completion conditions are met.
+  void endRound({required String roundWinnerId, bool byDrawOffer = false}) {
+    _state.lastRoundWinnerId = roundWinnerId;
+    if (roundWinnerId != 'draw') {
+      _state.roundWins[roundWinnerId] =
+          (_state.roundWins[roundWinnerId] ?? 0) + 1;
+    }
+
+    final p1 = _state.playerOrder.first;
+    final p2 = _state.playerOrder.length > 1 ? _state.playerOrder[1] : null;
+    final p1Wins = _state.roundWins[p1] ?? 0;
+    final p2Wins = p2 != null ? (_state.roundWins[p2] ?? 0) : 0;
+
+    final reachedWinTarget =
+        roundWinnerId != 'draw' &&
+        (_state.roundWins[roundWinnerId] ?? 0) >= _state.roundsToWin;
+    final isFinalRound = _state.roundNumber >= _state.totalRounds;
+
+    if (reachedWinTarget || _state.totalRounds <= 1 || isFinalRound) {
+      String? matchWinner;
+      if (reachedWinTarget) {
+        matchWinner = roundWinnerId;
+      } else if (p1Wins > p2Wins) {
+        matchWinner = p1;
+      } else if (p2 != null && p2Wins > p1Wins) {
+        matchWinner = p2;
+      } else {
+        matchWinner = null;
+      }
+      endGame(
+        winnerUserId: matchWinner,
+        byDrawOffer: byDrawOffer && matchWinner == null,
+      );
+    } else {
+      _state.isRoundSummary = true;
+      _state.status = GameStatus.playing;
+    }
+  }
+
+  /// Ends the entire match (never invoked directly by Pass or non-final Draw).
+  void endGame({String? winnerUserId, bool byDrawOffer = false}) {
+    _state.isRoundSummary = false;
+    _state.endedByDrawOffer = byDrawOffer;
+    if (winnerUserId != null && winnerUserId != 'draw') {
+      _state.status = GameStatus.won;
+      _state.winnerUserId = winnerUserId;
+    } else {
+      _state.status = GameStatus.draw;
+      _state.winnerUserId = null;
+    }
   }
 
   /// Timer expiration or wrong answer turn change (does not consume manual pass rights).
@@ -373,7 +433,7 @@ class GameEngine extends ChangeNotifier {
         ),
       );
     }
-    _state.currentTurnIndex++;
+    endTurn();
     notifyListeners();
   }
 
@@ -408,7 +468,7 @@ class GameEngine extends ChangeNotifier {
         roundNumber: _state.roundNumber,
       ),
     );
-    _state.currentTurnIndex++;
+    endTurn();
     notifyListeners();
     return (valid: true, error: null);
   }
@@ -493,10 +553,6 @@ class GameEngine extends ChangeNotifier {
 
     if (accept) {
       _state.drawOffer = offer.copyWith(status: 'accepted', respondedAtMs: now);
-      _state.status = GameStatus.draw;
-      _state.isRoundSummary = false;
-      _state.winnerUserId = null;
-      _state.endedByDrawOffer = true;
       _state.moveHistory.add(
         GameMoveRecord(
           type: 'draw_accepted',
@@ -505,6 +561,7 @@ class GameEngine extends ChangeNotifier {
           roundNumber: _state.roundNumber,
         ),
       );
+      endRound(roundWinnerId: 'draw', byDrawOffer: true);
     } else {
       _state.drawOffer = offer.copyWith(status: 'rejected', respondedAtMs: now);
       _state.moveHistory.add(
@@ -625,25 +682,9 @@ class GameEngine extends ChangeNotifier {
     if (winResult.winner != null) {
       final roundWinner = winResult.winner!;
       _state.winningLine = winResult.line;
-      _state.lastRoundWinnerId = roundWinner;
-      _state.roundWins[roundWinner] = (_state.roundWins[roundWinner] ?? 0) + 1;
-
-      if (_state.roundWins[roundWinner]! >= _state.roundsToWin) {
-        _state.status = GameStatus.won;
-        _state.winnerUserId = roundWinner;
-        _state.isRoundSummary = false;
-      } else {
-        _state.isRoundSummary = true;
-      }
+      endRound(roundWinnerId: roundWinner);
     } else if (_state.cells.every((c) => c.mark != GameMark.none)) {
-      _state.lastRoundWinnerId = 'draw';
-      if (_state.totalRounds <= 1) {
-        _state.status = GameStatus.draw;
-        _state.isRoundSummary = false;
-      } else {
-        // In multi-round series, a board-full draw triggers inter-round summary and advances to next round
-        _state.isRoundSummary = true;
-      }
+      endRound(roundWinnerId: 'draw');
     } else {
       if (isPlayer1) {
         _state.streakPlayer1 = streak + 1;
@@ -652,7 +693,7 @@ class GameEngine extends ChangeNotifier {
         _state.streakPlayer2 = streak + 1;
         _state.streakPlayer1 = 0;
       }
-      _state.currentTurnIndex++;
+      endTurn();
     }
     notifyListeners();
     return (valid: true, error: null);

@@ -1514,4 +1514,176 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get winnerTitle => 'Kazanan';
+
+  @override
+  String get appHeroSubtitle =>
+      'Nihai Futbol Oyun Evrenine Katıl • ELO puanını ve kariyer istatistiklerini tüm cihazlarında koru.';
+
+  @override
+  String get enterFullNamePrompt =>
+      'Lütfen adınızı ve soyadınızı girin (en az 2 karakter).';
+
+  @override
+  String get passwordsDoNotMatch => 'Şifreler birbiriyle eşleşmiyor.';
+
+  @override
+  String get pleaseReenterPassword => 'Lütfen şifrenizi tekrar girin.';
+
+  @override
+  String get acceptTermsRequired =>
+      'Hesap oluşturmak için Kullanım Koşulları ve Gizlilik Politikasını onaylamalısınız.';
+
+  @override
+  String get termsDialogTitle => 'Goalverse Kullanım Koşulları ve Gizlilik';
+
+  @override
+  String get termsAgreeButton => 'Okudum, Onaylıyorum';
+
+  @override
+  String get fullNameHint => 'Adınızı ve soyadınızı girin';
+
+  @override
+  String get fullNameLabel => 'Ad Soyad';
+
+  @override
+  String get resetPasswordTitle => 'Şifre Sıfırlama';
+
+  @override
+  String get forgotPasswordHeadline => 'Şifreni mi Unuttun?';
+
+  @override
+  String get forgotPasswordInstruction =>
+      'Hesabına ait e-posta adresini gir, şifre sıfırlama bağlantısını gönderelim.';
+
+  @override
+  String get resetLinkSentTitle => 'Sıfırlama Bağlantısı Gönderildi';
+
+  @override
+  String resetLinkSentBody(String email) {
+    return '$email adresiyle kayıtlı bir hesap bulunuyorsa şifre sıfırlama bağlantısı gönderildi. Lütfen gelen kutunu ve spam klasörünü kontrol et.';
+  }
+
+  @override
+  String get verifyEmailTitle => 'E-posta Adresini Doğrula';
+
+  @override
+  String get signInWithDifferentAccount => 'Farklı Bir Hesapla Giriş Yap';
+
+  @override
+  String get termsAndPrivacyDialogTitle =>
+      'Goalverse Kullanım Koşulları ve Gizlilik';
+
+  @override
+  String get termsAndPrivacyDialogBody =>
+      'Goalverse Kullanım Koşulları:\n\n1. Hesap Güvenliği: E-posta ve şifre bilgileriniz Firebase Authentication güvencesiyle saklanır.\n\n2. Oyun Verileri: ELO puanınız, galibiyet seriniz ve profil adınız sıralama ve cihazlar arası senkronizasyon için Cloud Firestore\'da saklanır.\n\n3. Hesap Silme: Ayarlar ekranından hesabınızı ve tüm verilerinizi kalıcı olarak silebilirsiniz.';
+
+  @override
+  String get acceptTermsButton => 'Okudum, Onaylıyorum';
+
+  @override
+  String bombPlayerAlreadyCalled(String name) {
+    return '$name bu turda zaten söylendi!';
+  }
+
+  @override
+  String bombPlayerNotMatching(String name) {
+    return '$name bu kurala uymuyor!';
+  }
+
+  @override
+  String get bombCalledPlayersHeader =>
+      'BU TURDA SÖYLENEN FUTBOLCULAR (TEKRAR YOK):';
+
+  @override
+  String get bombNoPlayersYet =>
+      'Henüz futbolcu söylenmedi. Çabuk bombayı pasla!';
+
+  @override
+  String onlineRoomCodeLabel(String code) {
+    return 'Oda: $code';
+  }
+
+  @override
+  String onlineRoundsFormat(int total, int wins) {
+    return '$total Tur • $wins Galibiyet';
+  }
+
+  @override
+  String get liveBadge => 'CANLI';
+
+  @override
+  String get roundScoreHeader => 'TUR SKORU';
+
+  @override
+  String roundCompletedBadge(int round) {
+    return 'TUR $round TAMAMLANDI';
+  }
+
+  @override
+  String targetWinsLabel(int wins) {
+    return 'Hedef: $wins';
+  }
+
+  @override
+  String roundIndicatorShort(int round) {
+    return 'T$round';
+  }
+
+  @override
+  String errorWithDetails(String error) {
+    return 'Hata: $error';
+  }
+
+  @override
+  String commonPlayersHeader(int count) {
+    return 'Ortak Futbolcular ($count):';
+  }
+
+  @override
+  String get brandLabel => 'Marka';
+
+  @override
+  String get editProfileTooltip => 'Profili Düzenle';
+
+  @override
+  String pointsShortLabel(int pts) {
+    return '$pts Puan';
+  }
+
+  @override
+  String get guessFootballerButton => 'Futbolcuyu Tahmin Et';
+
+  @override
+  String get errorAppleSignInFailed =>
+      'Apple ile giriş tamamlanamadı. Lütfen tekrar dene.';
+
+  @override
+  String get countryTurkey => 'Türkiye';
+
+  @override
+  String get countryBrazil => 'Brezilya';
+
+  @override
+  String get countryFrance => 'Fransa';
+
+  @override
+  String get countrySpain => 'İspanya';
+
+  @override
+  String get countryGermany => 'Almanya';
+
+  @override
+  String get countryEngland => 'İngiltere';
+
+  @override
+  String get countryItaly => 'İtalya';
+
+  @override
+  String get countryArgentina => 'Arjantin';
+
+  @override
+  String get countryPortugal => 'Portekiz';
+
+  @override
+  String get countryNetherlands => 'Hollanda';
 }

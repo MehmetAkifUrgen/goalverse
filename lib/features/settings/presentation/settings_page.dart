@@ -387,7 +387,7 @@ class SettingsPage extends ConsumerWidget {
                     children: [
                       ListTile(
                         leading: const Icon(Icons.sports_soccer_rounded),
-                        title: const Text('Marka'),
+                        title: Text(l10n.brandLabel),
                         trailing: const Text(
                           AppConstants.appBrandUpper,
                           style: TextStyle(

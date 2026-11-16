@@ -1525,4 +1525,174 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get winnerTitle => 'Vincitore';
+
+  @override
+  String get appHeroSubtitle =>
+      'Unisciti all\'universo calcistico definitivo • Proteggi il tuo punteggio ELO e le statistiche su tutti i dispositivi.';
+
+  @override
+  String get enterFullNamePrompt =>
+      'Inserisci il tuo nome completo (almeno 2 caratteri).';
+
+  @override
+  String get passwordsDoNotMatch => 'Le password non coincidono.';
+
+  @override
+  String get pleaseReenterPassword => 'Inserisci nuovamente la password.';
+
+  @override
+  String get acceptTermsRequired =>
+      'Devi accettare i Termini di Servizio e l\'Informativa sulla Privacy.';
+
+  @override
+  String get termsDialogTitle => 'Goalverse Termini di Servizio e Privacy';
+
+  @override
+  String get termsAgreeButton => 'Letto e Accettato';
+
+  @override
+  String get fullNameHint => 'Inserisci nome e cognome';
+
+  @override
+  String get fullNameLabel => 'Nome Completo';
+
+  @override
+  String get resetPasswordTitle => 'Reimposta password';
+
+  @override
+  String get forgotPasswordHeadline => 'Password dimenticata?';
+
+  @override
+  String get forgotPasswordInstruction =>
+      'Inserisci l\'indirizzo email del tuo account e ti invieremo un link per reimpostarla.';
+
+  @override
+  String get resetLinkSentTitle => 'Link inviato';
+
+  @override
+  String resetLinkSentBody(String email) {
+    return 'Se esiste un account con $email, è stato inviato un link di ripristino. Controlla la tua casella di posta.';
+  }
+
+  @override
+  String get verifyEmailTitle => 'Verifica indirizzo email';
+
+  @override
+  String get signInWithDifferentAccount => 'Accedi con un altro account';
+
+  @override
+  String get termsAndPrivacyDialogTitle => 'Termini e Privacy di Goalverse';
+
+  @override
+  String get termsAndPrivacyDialogBody =>
+      'Termini di Goalverse:\n\n1. Sicurezza: Le tue credenziali sono gestite in sicurezza tramite Firebase Authentication.\n\n2. Dati di gioco: ELO, serie e nome sono salvati su Cloud Firestore.\n\n3. Eliminazione: Puoi eliminare definitivamente il tuo account nelle Impostazioni.';
+
+  @override
+  String get acceptTermsButton => 'Ho letto e accetto';
+
+  @override
+  String bombPlayerAlreadyCalled(String name) {
+    return '$name è già stato nominato in questo round!';
+  }
+
+  @override
+  String bombPlayerNotMatching(String name) {
+    return '$name non rispetta questa regola!';
+  }
+
+  @override
+  String get bombCalledPlayersHeader => 'GIOCATORI NOMINATI IN QUESTO ROUND:';
+
+  @override
+  String get bombNoPlayersYet =>
+      'Nessun giocatore ancora. Passa subito la bomba!';
+
+  @override
+  String onlineRoomCodeLabel(String code) {
+    return 'Stanza: $code';
+  }
+
+  @override
+  String onlineRoundsFormat(int total, int wins) {
+    return '$total Round • $wins Vittorie';
+  }
+
+  @override
+  String get liveBadge => 'LIVE';
+
+  @override
+  String get roundScoreHeader => 'PUNTEGGIO ROUND';
+
+  @override
+  String roundCompletedBadge(int round) {
+    return 'ROUND $round COMPLETATO';
+  }
+
+  @override
+  String targetWinsLabel(int wins) {
+    return 'Obiettivo: $wins';
+  }
+
+  @override
+  String roundIndicatorShort(int round) {
+    return 'R$round';
+  }
+
+  @override
+  String errorWithDetails(String error) {
+    return 'Errore: $error';
+  }
+
+  @override
+  String commonPlayersHeader(int count) {
+    return 'Giocatori in comune ($count):';
+  }
+
+  @override
+  String get brandLabel => 'Marchio';
+
+  @override
+  String get editProfileTooltip => 'Modifica profilo';
+
+  @override
+  String pointsShortLabel(int pts) {
+    return '$pts pt';
+  }
+
+  @override
+  String get guessFootballerButton => 'Indovina il calciatore';
+
+  @override
+  String get errorAppleSignInFailed =>
+      'Accesso con Apple non riuscito. Riprova.';
+
+  @override
+  String get countryTurkey => 'Turchia';
+
+  @override
+  String get countryBrazil => 'Brasile';
+
+  @override
+  String get countryFrance => 'Francia';
+
+  @override
+  String get countrySpain => 'Spagna';
+
+  @override
+  String get countryGermany => 'Germania';
+
+  @override
+  String get countryEngland => 'Inghilterra';
+
+  @override
+  String get countryItaly => 'Italia';
+
+  @override
+  String get countryArgentina => 'Argentina';
+
+  @override
+  String get countryPortugal => 'Portogallo';
+
+  @override
+  String get countryNetherlands => 'Paesi Bassi';
 }

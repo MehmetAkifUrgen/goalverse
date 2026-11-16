@@ -30,14 +30,44 @@ class _SplashPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
+    return Scaffold(
+      backgroundColor: const Color(0xFF17182B),
       body: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.sports_soccer, size: 72),
-            SizedBox(height: 24),
-            CircularProgressIndicator.adaptive(),
+            Container(
+              width: 88,
+              height: 88,
+              decoration: BoxDecoration(
+                color: const Color(0xFF20233E),
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(
+                  color: const Color(0xFF79E2C0),
+                  width: 2.2,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF79E2C0).withValues(alpha: 0.2),
+                    blurRadius: 24,
+                    spreadRadius: 2,
+                  ),
+                ],
+              ),
+              child: const Icon(
+                Icons.sports_soccer_rounded,
+                size: 46,
+                color: Color(0xFFF5F7FC),
+              ),
+            ),
+            const SizedBox(height: 24),
+            const SizedBox(
+              width: 28,
+              height: 28,
+              child: CircularProgressIndicator.adaptive(
+                valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF79E2C0)),
+              ),
+            ),
           ],
         ),
       ),

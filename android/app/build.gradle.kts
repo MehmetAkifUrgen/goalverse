@@ -72,6 +72,13 @@ android {
             isShrinkResources = false
         }
     }
+
+    packaging {
+        jniLibs {
+            useLegacyPackaging = false
+            pickFirsts += "**/libisar.so"
+        }
+    }
 }
 
 flutter {

@@ -972,5 +972,79 @@
   "winnerTitle": "Kazanan",
   "@winnerTitle": {
     "description": "Winner title"
-  }
+  },
+  "appHeroSubtitle": "Nihai Futbol Oyun Evrenine Katıl • ELO puanını ve kariyer istatistiklerini tüm cihazlarında koru.",
+  "@appHeroSubtitle": {
+    "description": "Hero subtitle on auth screen"
+  },
+  "enterFullNamePrompt": "Lütfen adınızı ve soyadınızı girin (en az 2 karakter).",
+  "@enterFullNamePrompt": {
+    "description": "Validation for full name"
+  },
+  "passwordsDoNotMatch": "Şifreler birbiriyle eşleşmiyor.",
+  "@passwordsDoNotMatch": {
+    "description": "Password mismatch error"
+  },
+  "pleaseReenterPassword": "Lütfen şifrenizi tekrar girin.",
+  "@pleaseReenterPassword": {
+    "description": "Re-enter password validation"
+  },
+  "acceptTermsRequired": "Hesap oluşturmak için Kullanım Koşulları ve Gizlilik Politikasını onaylamalısınız.",
+  "@acceptTermsRequired": {
+    "description": "Terms acceptance error"
+  },
+  "termsDialogTitle": "Goalverse Kullanım Koşulları ve Gizlilik",
+  "@termsDialogTitle": {
+    "description": "Terms dialog title"
+  },
+  "termsAgreeButton": "Okudum, Onaylıyorum",
+  "@termsAgreeButton": {
+    "description": "Terms dialog agree button"
+  },
+  "fullNameHint": "Adınızı ve soyadınızı girin",
+  "@fullNameHint": {
+    "description": "Full name text field hint"
+  },
+  "fullNameLabel": "Ad Soyad",
+  "@fullNameLabel": {
+    "description": "Full name label"
+  },
+  "resetPasswordTitle": "Şifre Sıfırlama",
+  "forgotPasswordHeadline": "Şifreni mi Unuttun?",
+  "forgotPasswordInstruction": "Hesabına ait e-posta adresini gir, şifre sıfırlama bağlantısını gönderelim.",
+  "resetLinkSentTitle": "Sıfırlama Bağlantısı Gönderildi",
+  "resetLinkSentBody": "{email} adresiyle kayıtlı bir hesap bulunuyorsa şifre sıfırlama bağlantısı gönderildi. Lütfen gelen kutunu ve spam klasörünü kontrol et.",
+  "verifyEmailTitle": "E-posta Adresini Doğrula",
+  "signInWithDifferentAccount": "Farklı Bir Hesapla Giriş Yap",
+  "termsAndPrivacyDialogTitle": "Goalverse Kullanım Koşulları ve Gizlilik",
+  "termsAndPrivacyDialogBody": "Goalverse Kullanım Koşulları:\n\n1. Hesap Güvenliği: E-posta ve şifre bilgileriniz Firebase Authentication güvencesiyle saklanır.\n\n2. Oyun Verileri: ELO puanınız, galibiyet seriniz ve profil adınız sıralama ve cihazlar arası senkronizasyon için Cloud Firestore'da saklanır.\n\n3. Hesap Silme: Ayarlar ekranından hesabınızı ve tüm verilerinizi kalıcı olarak silebilirsiniz.",
+  "acceptTermsButton": "Okudum, Onaylıyorum",
+  "bombPlayerAlreadyCalled": "{name} bu turda zaten söylendi!",
+  "bombPlayerNotMatching": "{name} bu kurala uymuyor!",
+  "bombCalledPlayersHeader": "BU TURDA SÖYLENEN FUTBOLCULAR (TEKRAR YOK):",
+  "bombNoPlayersYet": "Henüz futbolcu söylenmedi. Çabuk bombayı pasla!",
+  "onlineRoomCodeLabel": "Oda: {code}",
+  "onlineRoundsFormat": "{total} Tur • {wins} Galibiyet",
+  "liveBadge": "CANLI",
+  "roundScoreHeader": "TUR SKORU",
+  "roundCompletedBadge": "TUR {round} TAMAMLANDI",
+  "targetWinsLabel": "Hedef: {wins}",
+  "roundIndicatorShort": "T{round}",
+  "errorWithDetails": "Hata: {error}",
+  "commonPlayersHeader": "Ortak Futbolcular ({count}):",
+  "brandLabel": "Marka",
+  "editProfileTooltip": "Profili Düzenle",
+  "pointsShortLabel": "{pts} Puan",
+  "guessFootballerButton": "Futbolcuyu Tahmin Et",
+  "errorAppleSignInFailed": "Apple ile giriş tamamlanamadı. Lütfen tekrar dene.",
+  "countryTurkey": "Türkiye",
+  "countryBrazil": "Brezilya",
+  "countryFrance": "Fransa",
+  "countrySpain": "İspanya",
+  "countryGermany": "Almanya",
+  "countryEngland": "İngiltere",
+  "countryItaly": "İtalya",
+  "countryArgentina": "Arjantin",
+  "countryPortugal": "Portekiz",
+  "countryNetherlands": "Hollanda"
 }

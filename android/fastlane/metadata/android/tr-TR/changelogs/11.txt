@@ -1,0 +1,4 @@
+• Football SOS hamle süresi dengelendi (Normal: 35 sn, Kolay: 45 sn, Zor: 25 sn).
+• Maç sonrası Tekrar Oyna akışı düzeltildi.
+• Yeni futbolcu verileri (Pedro, Diego Costa, Marcos Alonso) eklendi.
+• Arayüz ve performans iyileştirmeleri.

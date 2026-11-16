@@ -13,17 +13,17 @@ import '../../../l10n/app_localizations.dart';
 class ProfilePage extends ConsumerWidget {
   const ProfilePage({super.key});
 
-  static const _countries = <(String, String)>[
-    ('TR', 'Türkiye'),
-    ('BR', 'Brezilya'),
-    ('FR', 'Fransa'),
-    ('ES', 'İspanya'),
-    ('DE', 'Almanya'),
-    ('EN', 'İngiltere'),
-    ('IT', 'İtalya'),
-    ('AR', 'Arjantin'),
-    ('PT', 'Portekiz'),
-    ('NL', 'Hollanda'),
+  static List<(String, String)> _localizedCountries(AppLocalizations l10n) => [
+    ('TR', l10n.countryTurkey),
+    ('BR', l10n.countryBrazil),
+    ('FR', l10n.countryFrance),
+    ('ES', l10n.countrySpain),
+    ('DE', l10n.countryGermany),
+    ('EN', l10n.countryEngland),
+    ('IT', l10n.countryItaly),
+    ('AR', l10n.countryArgentina),
+    ('PT', l10n.countryPortugal),
+    ('NL', l10n.countryNetherlands),
   ];
 
   void _showEditProfileDialog(
@@ -61,7 +61,7 @@ class ProfilePage extends ConsumerWidget {
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
-                children: _countries.map((c) {
+                children: _localizedCountries(l10n).map((c) {
                   final code = c.$1;
                   final label = c.$2;
                   final flag = AppTheme.nationalityFlag(code);
@@ -196,7 +196,7 @@ class ProfilePage extends ConsumerWidget {
         actions: [
           IconButton(
             icon: const Icon(Icons.edit_outlined, size: 22),
-            tooltip: 'Profili Düzenle',
+            tooltip: l10n.editProfileTooltip,
             onPressed: () => _showEditProfileDialog(
               context,
               ref,
@@ -634,56 +634,71 @@ class ProfilePage extends ConsumerWidget {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceAround,
                           children: [
-                            Column(
-                              children: [
-                                Text(
-                                  l10n.totalPassCount,
-                                  style: const TextStyle(fontSize: 11.5),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  '${stats.recentMatches.fold<int>(0, (s, m) => s + m.passesUsed)}',
-                                  style: const TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w900,
-                                    color: AppColors.electricLime,
+                            Expanded(
+                              child: Column(
+                                children: [
+                                  Text(
+                                    l10n.totalPassCount,
+                                    textAlign: TextAlign.center,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(fontSize: 11.5),
                                   ),
-                                ),
-                              ],
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    '${stats.recentMatches.fold<int>(0, (s, m) => s + m.passesUsed)}',
+                                    style: const TextStyle(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w900,
+                                      color: AppColors.electricLime,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
-                            Column(
-                              children: [
-                                Text(
-                                  l10n.drawAgreements,
-                                  style: const TextStyle(fontSize: 11.5),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  '${stats.recentMatches.where((m) => m.endedByDrawOffer).length}',
-                                  style: const TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w900,
-                                    color: AppColors.skyBlue,
+                            Expanded(
+                              child: Column(
+                                children: [
+                                  Text(
+                                    l10n.drawAgreements,
+                                    textAlign: TextAlign.center,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(fontSize: 11.5),
                                   ),
-                                ),
-                              ],
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    '${stats.recentMatches.where((m) => m.endedByDrawOffer).length}',
+                                    style: const TextStyle(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w900,
+                                      color: AppColors.skyBlue,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
-                            Column(
-                              children: [
-                                Text(
-                                  l10n.matchHistoryCapacity,
-                                  style: const TextStyle(fontSize: 11.5),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  '${stats.recentMatches.take(entitlement.maxMatchHistoryItems).length} / ${entitlement.maxMatchHistoryItems}',
-                                  style: const TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w900,
-                                    color: AppColors.trophyGold,
+                            Expanded(
+                              child: Column(
+                                children: [
+                                  Text(
+                                    l10n.matchHistoryCapacity,
+                                    textAlign: TextAlign.center,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(fontSize: 11.5),
                                   ),
-                                ),
-                              ],
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    '${stats.recentMatches.take(entitlement.maxMatchHistoryItems).length} / ${entitlement.maxMatchHistoryItems}',
+                                    style: const TextStyle(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w900,
+                                      color: AppColors.trophyGold,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ],
                         ),

@@ -108,13 +108,16 @@ void main(List<String> args) {
     'it-IT',
   ];
   for (final locale in androidLocales) {
-    final changelogDir = Directory(
+    for (final basePath in [
+      'fastlane/metadata/android/$locale/changelogs',
       'android/fastlane/metadata/android/$locale/changelogs',
-    );
-    final defaultFile = File('${changelogDir.path}/default.txt');
-    if (defaultFile.existsSync()) {
-      final buildFile = File('${changelogDir.path}/$build.txt');
-      buildFile.writeAsStringSync(defaultFile.readAsStringSync());
+    ]) {
+      final changelogDir = Directory(basePath);
+      final defaultFile = File('${changelogDir.path}/default.txt');
+      if (defaultFile.existsSync()) {
+        final buildFile = File('${changelogDir.path}/$build.txt');
+        buildFile.writeAsStringSync(defaultFile.readAsStringSync());
+      }
     }
   }
 

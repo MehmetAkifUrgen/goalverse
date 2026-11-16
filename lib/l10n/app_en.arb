@@ -1788,5 +1788,159 @@
   "winnerTitle": "Winner",
   "@winnerTitle": {
     "description": "Winner title"
-  }
+  },
+  "appHeroSubtitle": "Join the Ultimate Football Game Universe • Protect your ELO rating and career stats across all devices.",
+  "@appHeroSubtitle": {
+    "description": "Hero subtitle on auth screen"
+  },
+  "enterFullNamePrompt": "Please enter your full name (at least 2 characters).",
+  "@enterFullNamePrompt": {
+    "description": "Validation for full name"
+  },
+  "passwordsDoNotMatch": "Passwords do not match.",
+  "@passwordsDoNotMatch": {
+    "description": "Password mismatch error"
+  },
+  "pleaseReenterPassword": "Please re-enter your password.",
+  "@pleaseReenterPassword": {
+    "description": "Re-enter password validation"
+  },
+  "acceptTermsRequired": "You must accept the Terms of Service and Privacy Policy to create an account.",
+  "@acceptTermsRequired": {
+    "description": "Terms acceptance error"
+  },
+  "termsDialogTitle": "Goalverse Terms of Service & Privacy",
+  "@termsDialogTitle": {
+    "description": "Terms dialog title"
+  },
+  "termsAgreeButton": "I Read and Agree",
+  "@termsAgreeButton": {
+    "description": "Terms dialog agree button"
+  },
+  "fullNameHint": "Enter your full name",
+  "@fullNameHint": {
+    "description": "Full name text field hint"
+  },
+  "fullNameLabel": "Full Name",
+  "@fullNameLabel": {
+    "description": "Full name label"
+  },
+  "resetPasswordTitle": "Reset Password",
+  "forgotPasswordHeadline": "Forgot Your Password?",
+  "forgotPasswordInstruction": "Enter the email address associated with your account and we will send you a password reset link.",
+  "resetLinkSentTitle": "Reset Link Sent",
+  "resetLinkSentBody": "If an account exists with {email}, a password reset link has been sent. Please check your inbox and spam folder.",
+  "@resetLinkSentBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "verifyEmailTitle": "Verify Email Address",
+  "signInWithDifferentAccount": "Sign In With a Different Account",
+  "termsAndPrivacyDialogTitle": "Goalverse Terms of Service & Privacy",
+  "termsAndPrivacyDialogBody": "Goalverse Terms of Service:\n\n1. Account Security: Your credentials are securely managed via Firebase Authentication.\n\n2. Game Data: Your ELO rating, win streak, and display name are stored in Cloud Firestore for leaderboards and cross-device sync.\n\n3. Account Deletion: You can permanently delete your account and all associated data anytime in Settings.",
+  "acceptTermsButton": "I Have Read & Accept",
+  "bombPlayerAlreadyCalled": "{name} has already been called this round!",
+  "@bombPlayerAlreadyCalled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bombPlayerNotMatching": "{name} does not match this rule!",
+  "@bombPlayerNotMatching": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bombCalledPlayersHeader": "PLAYERS CALLED THIS ROUND (NO REPEATS):",
+  "bombNoPlayersYet": "No players called yet. Pass the bomb quickly!",
+  "onlineRoomCodeLabel": "Room: {code}",
+  "@onlineRoomCodeLabel": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "onlineRoundsFormat": "{total} Rounds • {wins} Wins",
+  "@onlineRoundsFormat": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "wins": {
+        "type": "int"
+      }
+    }
+  },
+  "liveBadge": "LIVE",
+  "roundScoreHeader": "ROUND SCORE",
+  "roundCompletedBadge": "ROUND {round} COMPLETED",
+  "@roundCompletedBadge": {
+    "placeholders": {
+      "round": {
+        "type": "int"
+      }
+    }
+  },
+  "targetWinsLabel": "Target: {wins}",
+  "@targetWinsLabel": {
+    "placeholders": {
+      "wins": {
+        "type": "int"
+      }
+    }
+  },
+  "roundIndicatorShort": "R{round}",
+  "@roundIndicatorShort": {
+    "placeholders": {
+      "round": {
+        "type": "int"
+      }
+    }
+  },
+  "errorWithDetails": "Error: {error}",
+  "@errorWithDetails": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "commonPlayersHeader": "Common Players ({count}):",
+  "@commonPlayersHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "brandLabel": "Brand",
+  "editProfileTooltip": "Edit Profile",
+  "pointsShortLabel": "{pts} pts",
+  "@pointsShortLabel": {
+    "placeholders": {
+      "pts": {
+        "type": "int"
+      }
+    }
+  },
+  "guessFootballerButton": "Guess Footballer",
+  "errorAppleSignInFailed": "Apple sign-in could not be completed. Please try again.",
+  "countryTurkey": "Turkey",
+  "countryBrazil": "Brazil",
+  "countryFrance": "France",
+  "countrySpain": "Spain",
+  "countryGermany": "Germany",
+  "countryEngland": "England",
+  "countryItaly": "Italy",
+  "countryArgentina": "Argentina",
+  "countryPortugal": "Portugal",
+  "countryNetherlands": "Netherlands"
 }

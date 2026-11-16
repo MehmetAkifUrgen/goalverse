@@ -2,6 +2,7 @@ import 'dart:math';
 
 import '../../../data/repositories/answer_validator_repository.dart';
 import '../../../data/repositories/team_repository.dart';
+import '../../../core/utils/team_name_resolver.dart';
 import '../../../data/models/freezed/entity_models.dart';
 
 enum Difficulty { easy, medium, hard }
@@ -274,6 +275,126 @@ class BoardGenerator {
       logoUrl: 'https://tmssl.akamaized.net/images/wappen/head/114.png',
       verified: true,
     ),
+    'team_610': Team(
+      id: 'team_610',
+      name: 'Ajax',
+      normalizedName: 'ajax',
+      country: 'NL',
+      primaryColorHex: '#D2122E',
+      secondaryColorHex: '#FFFFFF',
+      logoUrl: 'https://tmssl.akamaized.net/images/wappen/head/610.png',
+      verified: true,
+    ),
+    'team_294': Team(
+      id: 'team_294',
+      name: 'SL Benfica',
+      normalizedName: 'sl benfica',
+      country: 'PT',
+      primaryColorHex: '#E30613',
+      secondaryColorHex: '#FFFFFF',
+      logoUrl: 'https://tmssl.akamaized.net/images/wappen/head/294.png',
+      verified: true,
+    ),
+    'team_720': Team(
+      id: 'team_720',
+      name: 'FC Porto',
+      normalizedName: 'fc porto',
+      country: 'PT',
+      primaryColorHex: '#00428C',
+      secondaryColorHex: '#FFFFFF',
+      logoUrl: 'https://tmssl.akamaized.net/images/wappen/head/720.png',
+      verified: true,
+    ),
+    'team_336': Team(
+      id: 'team_336',
+      name: 'Sporting CP',
+      normalizedName: 'sporting cp',
+      country: 'PT',
+      primaryColorHex: '#008057',
+      secondaryColorHex: '#FFFFFF',
+      logoUrl: 'https://tmssl.akamaized.net/images/wappen/head/336.png',
+      verified: true,
+    ),
+    'team_12': Team(
+      id: 'team_12',
+      name: 'AS Roma',
+      normalizedName: 'as roma',
+      country: 'IT',
+      primaryColorHex: '#8E1F2F',
+      secondaryColorHex: '#F0BC42',
+      logoUrl: 'https://tmssl.akamaized.net/images/wappen/head/12.png',
+      verified: true,
+    ),
+    'team_6195': Team(
+      id: 'team_6195',
+      name: 'SSC Napoli',
+      normalizedName: 'ssc napoli',
+      country: 'IT',
+      primaryColorHex: '#12A0D7',
+      secondaryColorHex: '#FFFFFF',
+      logoUrl: 'https://tmssl.akamaized.net/images/wappen/head/6195.png',
+      verified: true,
+    ),
+    'team_162': Team(
+      id: 'team_162',
+      name: 'AS Monaco',
+      normalizedName: 'as monaco',
+      country: 'FR',
+      primaryColorHex: '#E30613',
+      secondaryColorHex: '#FFFFFF',
+      logoUrl: 'https://tmssl.akamaized.net/images/wappen/head/162.png',
+      verified: true,
+    ),
+    'team_1041': Team(
+      id: 'team_1041',
+      name: 'Olympique Lyon',
+      normalizedName: 'olympique lyon',
+      country: 'FR',
+      primaryColorHex: '#003A70',
+      secondaryColorHex: '#DA291C',
+      logoUrl: 'https://tmssl.akamaized.net/images/wappen/head/1041.png',
+      verified: true,
+    ),
+    'team_244': Team(
+      id: 'team_244',
+      name: 'Olympique Marseille',
+      normalizedName: 'olympique marseille',
+      country: 'FR',
+      primaryColorHex: '#2FAEE0',
+      secondaryColorHex: '#FFFFFF',
+      logoUrl: 'https://tmssl.akamaized.net/images/wappen/head/244.png',
+      verified: true,
+    ),
+    'team_15': Team(
+      id: 'team_15',
+      name: 'Bayer Leverkusen',
+      normalizedName: 'bayer leverkusen',
+      country: 'DE',
+      primaryColorHex: '#E32221',
+      secondaryColorHex: '#000000',
+      logoUrl: 'https://tmssl.akamaized.net/images/wappen/head/15.png',
+      verified: true,
+    ),
+    'team_368': Team(
+      id: 'team_368',
+      name: 'Sevilla FC',
+      normalizedName: 'sevilla fc',
+      country: 'ES',
+      primaryColorHex: '#D81920',
+      secondaryColorHex: '#FFFFFF',
+      logoUrl: 'https://tmssl.akamaized.net/images/wappen/head/368.png',
+      verified: true,
+    ),
+    'team_1049': Team(
+      id: 'team_1049',
+      name: 'Valencia CF',
+      normalizedName: 'valencia cf',
+      country: 'ES',
+      primaryColorHex: '#FF7F00',
+      secondaryColorHex: '#000000',
+      logoUrl: 'https://tmssl.akamaized.net/images/wappen/head/1049.png',
+      verified: true,
+    ),
   };
 
   BoardGenerator({
@@ -304,30 +425,28 @@ class BoardGenerator {
       colIds = temp;
     }
 
-    final rowTeams = rowIds
-        .map(
-          (id) =>
-              knownTopTeams[id] ??
-              Team(
-                id: id,
-                name: id,
-                normalizedName: id.toLowerCase(),
-                verified: true,
-              ),
-        )
-        .toList();
-    final colTeams = colIds
-        .map(
-          (id) =>
-              knownTopTeams[id] ??
-              Team(
-                id: id,
-                name: id,
-                normalizedName: id.toLowerCase(),
-                verified: true,
-              ),
-        )
-        .toList();
+    final rowTeams = rowIds.map((id) {
+      final known = knownTopTeams[id];
+      if (known != null) return known;
+      final resolvedName = TeamNameResolver.resolveTeamName(id);
+      return Team(
+        id: id,
+        name: resolvedName,
+        normalizedName: resolvedName.toLowerCase(),
+        verified: true,
+      );
+    }).toList();
+    final colTeams = colIds.map((id) {
+      final known = knownTopTeams[id];
+      if (known != null) return known;
+      final resolvedName = TeamNameResolver.resolveTeamName(id);
+      return Team(
+        id: id,
+        name: resolvedName,
+        normalizedName: resolvedName.toLowerCase(),
+        verified: true,
+      );
+    }).toList();
 
     return GeneratedBoard(
       boardId: 'board_${seed}_r$roundNumber',
@@ -515,8 +634,9 @@ class BoardGenerator {
                 knownTopTeams[id] ??
                 Team(
                   id: id,
-                  name: id,
-                  normalizedName: id.toLowerCase(),
+                  name: TeamNameResolver.resolveTeamName(id),
+                  normalizedName:
+                      TeamNameResolver.resolveTeamName(id).toLowerCase(),
                   verified: true,
                 ),
           );
@@ -530,8 +650,9 @@ class BoardGenerator {
                 knownTopTeams[id] ??
                 Team(
                   id: id,
-                  name: id,
-                  normalizedName: id.toLowerCase(),
+                  name: TeamNameResolver.resolveTeamName(id),
+                  normalizedName:
+                      TeamNameResolver.resolveTeamName(id).toLowerCase(),
                   verified: true,
                 ),
           )

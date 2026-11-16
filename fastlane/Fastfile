@@ -1,0 +1,744 @@
+# frozen_string_literal: true
+
+# ==============================================================================
+# Goalverse: Football SOS - Unified Fastlane Release Automation
+# Supports Google Play Store & Apple App Store with multi-language metadata (6 locales)
+# ==============================================================================
+
+default_platform(:android)
+
+# ------------------------------------------------------------------------------
+# Shared Helper Functions
+# ------------------------------------------------------------------------------
+def project_root
+  current = File.expand_path(Dir.pwd)
+  until File.exist?(File.join(current, "pubspec.yaml"))
+    parent = File.dirname(current)
+    break if parent == current
+    current = parent
+  end
+  current
+end
+
+# Load root .env file if present
+begin
+  require "dotenv"
+  env_file = File.join(project_root, ".env")
+  Dotenv.load(env_file) if File.exist?(env_file)
+rescue LoadError
+  # Dotenv gem optional if env variables exported externally
+end
+
+def check_flutter_installed
+  flutter_path = `which flutter`.strip
+  if flutter_path.empty?
+    # Common macOS user location check
+    default_flutter = File.expand_path("~/flutter/flutter/bin/flutter")
+    if File.exist?(default_flutter)
+      ENV["PATH"] = "#{File.dirname(default_flutter)}:#{ENV['PATH']}"
+      flutter_path = default_flutter
+    else
+      UI.user_error!("Flutter SDK not found in PATH! Please install Flutter and ensure 'flutter' command is available.")
+    end
+  end
+  flutter_path
+end
+
+def read_pubspec_version
+  pubspec_path = File.join(project_root, "pubspec.yaml")
+  UI.user_error!("Missing pubspec.yaml at #{pubspec_path}") unless File.exist?(pubspec_path)
+
+  content = File.read(pubspec_path)
+  match = content.match(/^version:\s*(\d+\.\d+\.\d+)\+(\d+)\s*$/)
+  UI.user_error!("Could not parse 'version: X.Y.Z+B' from pubspec.yaml") unless match
+
+  {
+    version_name: match[1],
+    build_number: match[2].to_i,
+    full: "#{match[1]}+#{match[2]}"
+  }
+end
+
+def resolve_android_json_key
+  explicit_key = ENV["ANDROID_JSON_KEY"] || ENV["GOOGLE_PLAY_JSON_KEY_FILE"]
+  if explicit_key
+    expanded = File.expand_path(explicit_key, project_root)
+    return expanded if File.exist?(expanded)
+  end
+
+  default_path = File.join(project_root, "android/fastlane/google-play-service-account.json")
+  return default_path if File.exist?(default_path)
+
+  root_service_account = Dir.glob(File.join(project_root, "*flutterfootbalquiz*.json")).first
+  return root_service_account if root_service_account && File.exist?(root_service_account)
+
+  nil
+end
+
+def human_file_size(path)
+  bytes = File.size(path)
+  mb = bytes.to_f / (1024 * 1024)
+  format("%.2f MB (%d bytes)", mb, bytes)
+end
+
+def bump_build_number(options = {})
+  check_flutter_installed
+  cmd = "dart run scripts/bump_version.dart --bump-build"
+  if options[:build_number]
+    cmd = "dart run scripts/bump_version.dart --set-build=#{options[:build_number]}"
+  end
+  Dir.chdir(project_root) do
+    sh(cmd)
+  end
+  version_info = read_pubspec_version
+  UI.success("🚀 Automatically updated pubspec version to: #{version_info[:full]}")
+  version_info
+end
+
+def ensure_unique_android_version_code(package, json_key)
+  current_info = read_pubspec_version
+  current_code = current_info[:build_number]
+  max_remote_code = 0
+
+  if json_key && File.exist?(json_key)
+    begin
+      %w[internal production].each do |track_name|
+        codes = google_play_track_version_codes(
+          package_name: package,
+          json_key: json_key,
+          track: track_name
+        )
+        if codes && codes.any?
+          track_max = codes.map(&:to_i).max
+          max_remote_code = [max_remote_code, track_max].max
+        end
+      end
+      UI.message("Highest Google Play remote version code: #{max_remote_code} (Local build: #{current_code})")
+    rescue => e
+      UI.important("Note: Could not query Google Play remote version codes: #{e.message}")
+    end
+  end
+
+  if max_remote_code > 0 && current_code <= max_remote_code
+    new_code = max_remote_code + 1
+    UI.important("⚠️ Local version code (#{current_code}) is already used on Google Play! Automatically bumping to #{new_code}...")
+    bump_build_number(build_number: new_code)
+  else
+    UI.success("✓ Version code #{current_code} is unique and valid for Google Play release.")
+  end
+end
+
+def ensure_unique_ios_build_number(api_key, bundle_id)
+  current_info = read_pubspec_version
+  current_code = current_info[:build_number]
+  begin
+    remote_build = latest_testflight_build_number(
+      api_key: api_key,
+      app_identifier: bundle_id
+    )
+    if remote_build && remote_build.to_i >= current_code
+      new_code = remote_build.to_i + 1
+      UI.important("⚠️ Local iOS build number (#{current_code}) is already used on TestFlight (#{remote_build})! Automatically bumping to #{new_code}...")
+      bump_build_number(build_number: new_code)
+    else
+      UI.success("✓ iOS build number #{current_code} is unique and valid for TestFlight / App Store.")
+    end
+  rescue => e
+    UI.important("Note: Could not query TestFlight build number: #{e.message}")
+  end
+end
+
+# ==============================================================================
+# ANDROID PLATFORM
+# ==============================================================================
+platform :android do
+  desc "Validate Android build environment, signing keys, Play Store API credentials and metadata"
+  lane :validate do
+    UI.header("🔍 VALIDATING ANDROID CONFIGURATION")
+    errors = []
+    warnings = []
+
+    # 1. Flutter SDK
+    flutter = check_flutter_installed
+    UI.success("✓ Flutter SDK detected: #{flutter}")
+
+    # 2. Pubspec version
+    version_info = read_pubspec_version
+    UI.success("✓ App Version: #{version_info[:full]} (VersionName: #{version_info[:version_name]}, BuildNumber: #{version_info[:build_number]})")
+
+    # 3. Android Package Name
+    build_gradle = File.join(project_root, "android/app/build.gradle.kts")
+    if File.exist?(build_gradle)
+      content = File.read(build_gradle)
+      app_id_match = content.match(/applicationId\s*=\s*["']([^"']+)["']/)
+      if app_id_match
+        pkg = app_id_match[1]
+        UI.success("✓ Android applicationId: #{pkg}")
+      else
+        errors << "Could not find 'applicationId' in android/app/build.gradle.kts"
+      end
+    else
+      errors << "Missing android/app/build.gradle.kts"
+    end
+
+    # 4. Android Signing Configuration
+    key_props_file = File.join(project_root, "android/key.properties")
+    keystore_file = File.join(project_root, "android/app/upload-keystore.jks")
+
+    if File.exist?(key_props_file)
+      UI.success("✓ Signing properties found: android/key.properties")
+      if File.exist?(keystore_file)
+        UI.success("✓ Keystore file verified: android/app/upload-keystore.jks (#{human_file_size(keystore_file)})")
+      else
+        errors << "Keystore file missing at #{keystore_file}. Release AAB will not be signed with production upload key."
+      end
+    else
+      # Check environment variables fallback
+      if ENV["KEY_ALIAS"] && ENV["KEY_PASSWORD"] && ENV["KEYSTORE_PASSWORD"] && ENV["KEYSTORE_FILE"]
+        UI.success("✓ Signing configured via environment variables (KEY_ALIAS, KEYSTORE_FILE, etc.)")
+      else
+        errors << "Android release signing is not configured! Missing android/key.properties and signing env vars."
+      end
+    end
+
+    # 5. Google Play Service Account API Credentials
+    json_key = resolve_android_json_key
+    if json_key
+      begin
+        require "json"
+        data = JSON.parse(File.read(json_key))
+        if data["type"] == "service_account" && data["client_email"] && data["private_key"]
+          UI.success("✓ Google Play API Service Account valid: #{data['client_email']} (Project: #{data['project_id']})")
+        else
+          errors << "Service account JSON is invalid: missing client_email or private_key"
+        end
+      rescue => e
+        errors << "Failed to parse Google Play JSON key file: #{e.message}"
+      end
+    else
+      warnings << "Google Play Service Account JSON not found! Set ANDROID_JSON_KEY environment variable to enable Play Store uploads."
+    end
+
+    # 6. Metadata Structure (6 Languages)
+    required_locales = %w[tr-TR en-US de-DE es-ES fr-FR it-IT]
+    meta_base = File.join(project_root, "fastlane/metadata/android")
+    if Dir.exist?(meta_base)
+      missing_locales = required_locales.reject { |loc| Dir.exist?(File.join(meta_base, loc)) }
+      if missing_locales.empty?
+        UI.success("✓ All 6 required Google Play locales present: #{required_locales.join(', ')}")
+      else
+        warnings << "Missing metadata folders for locales: #{missing_locales.join(', ')}"
+      end
+    else
+      warnings << "Android metadata folder missing at #{meta_base}"
+    end
+
+    # Summary
+    if errors.any?
+      errors.each { |err| UI.error("❌ #{err}") }
+      UI.user_error!("Android validation failed with #{errors.count} error(s). Please fix the issues above.")
+    end
+
+    warnings.each { |warn| UI.important("⚠️  #{warn}") }
+    UI.success("🎉 Android configuration is valid and ready for build!")
+  end
+
+  desc "Build signed release Android App Bundle (.aab)"
+  lane :build do |options|
+    UI.header("📦 BUILDING ANDROID RELEASE APP BUNDLE (AAB)")
+    check_flutter_installed
+
+    aab_path = File.join(project_root, "build/app/outputs/bundle/release/app-release.aab")
+    if (options[:skip_build] || ENV["SKIP_BUILD"] == "true") && File.exist?(aab_path) && File.size(aab_path) > 0
+      version_info = read_pubspec_version
+      UI.important("⏩ Reusing existing AAB due to SKIP_BUILD=true (Skipping rebuild):")
+      UI.success("   Path: #{aab_path}")
+      UI.success("   Size: #{human_file_size(aab_path)}")
+      UI.success("   Version: #{version_info[:full]}")
+      next
+    end
+
+    # Run preflight tests and code analysis
+    UI.message("Running quality checks (analyze & tests)...")
+    version_info = read_pubspec_version
+    Dir.chdir(project_root) do
+      sh("flutter analyze")
+      sh("flutter test --exclude-tags=generator")
+
+      # Build AAB
+      UI.message("Compiling Release AAB for version #{version_info[:full]}...")
+      sh("flutter build appbundle --release")
+    end
+
+    unless File.exist?(aab_path) && File.size(aab_path) > 0
+      UI.user_error!("AAB build failed: Output file missing or empty at #{aab_path}")
+    end
+
+    UI.success("🎉 Android App Bundle created successfully:")
+    UI.success("   Path: #{aab_path}")
+    UI.success("   Size: #{human_file_size(aab_path)}")
+    UI.success("   Version: #{version_info[:full]}")
+  end
+
+  desc "Build and upload signed AAB to Google Play Internal Testing track"
+  lane :beta do |options|
+    UI.header("🚀 DEPLOYING TO GOOGLE PLAY INTERNAL TESTING")
+    validate
+
+    package = ENV.fetch("ANDROID_PACKAGE_NAME", "com.goalverse.footballsos")
+    json_key = resolve_android_json_key
+    unless json_key
+      UI.user_error!("Missing Google Play service account key! Set ANDROID_JSON_KEY environment variable pointing to service account .json file.")
+    end
+
+    # Guarantee unique version code (unless skip_build is active)
+    unless options[:skip_build] || ENV["SKIP_BUILD"] == "true"
+      ensure_unique_android_version_code(package, json_key)
+    end
+
+    # Build fresh AAB
+    build(options)
+
+    aab_path = File.join(project_root, "build/app/outputs/bundle/release/app-release.aab")
+    meta_path = File.join(project_root, "fastlane/metadata/android")
+
+    beta_status = ENV.fetch("PLAY_RELEASE_STATUS", "draft")
+    supply_args = {
+      package_name: package,
+      json_key: json_key,
+      track: "internal",
+      release_status: beta_status,
+      aab: aab_path,
+      metadata_path: File.exist?(meta_path) ? meta_path : nil,
+      skip_upload_metadata: !File.exist?(meta_path),
+      skip_upload_changelogs: false,
+      skip_upload_images: false,
+      skip_upload_screenshots: false
+    }
+
+    UI.message("Uploading #{aab_path} to Google Play (track: internal, status: #{beta_status})...")
+    begin
+      upload_to_play_store(supply_args)
+    rescue => e
+      if e.message.include?("status draft may be created on draft app")
+        UI.important("⚠️ App is in 'Draft' state in Google Play Console. Retrying upload with release_status: 'draft'...")
+        supply_args[:release_status] = "draft"
+        upload_to_play_store(supply_args)
+      else
+        raise e
+      end
+    end
+
+    UI.success("🎉 Google Play Internal Testing release deployed successfully for #{package}!")
+  end
+
+  desc "Upload verified release AAB to Google Play Production track (Requires CONFIRM_PRODUCTION_RELEASE=true)"
+  lane :production do |options|
+    UI.header("🚨 GOOGLE PLAY PRODUCTION RELEASE")
+
+    unless ENV["CONFIRM_PRODUCTION_RELEASE"] == "true"
+      UI.user_error!(
+        "PRODUCTION RELEASE BLOCKED FOR SAFETY!\n" \
+        "To publish to the public Google Play Production track, you must explicitly confirm:\n" \
+        "  CONFIRM_PRODUCTION_RELEASE=true bundle exec fastlane android production\n" \
+        "Always test on Internal Testing track first before promoting to Production."
+      )
+    end
+
+    validate
+
+    package = ENV.fetch("ANDROID_PACKAGE_NAME", "com.goalverse.footballsos")
+    json_key = resolve_android_json_key
+    unless json_key
+      UI.user_error!("Missing Google Play service account key! Set ANDROID_JSON_KEY environment variable.")
+    end
+
+    # Guarantee unique version code (unless skip_build is active)
+    unless options[:skip_build] || ENV["SKIP_BUILD"] == "true"
+      ensure_unique_android_version_code(package, json_key)
+    end
+
+    build(options)
+
+    aab_path = File.join(project_root, "build/app/outputs/bundle/release/app-release.aab")
+    meta_path = File.join(project_root, "fastlane/metadata/android")
+    rollout_str = ENV["PLAY_PRODUCTION_ROLLOUT"]
+    status = ENV.fetch("PLAY_PRODUCTION_STATUS", "draft")
+
+    supply_args = {
+      package_name: package,
+      json_key: json_key,
+      track: "production",
+      release_status: status,
+      aab: aab_path,
+      metadata_path: File.exist?(meta_path) ? meta_path : nil,
+      skip_upload_metadata: !File.exist?(meta_path),
+      skip_upload_changelogs: false,
+      skip_upload_images: false,
+      skip_upload_screenshots: false
+    }
+
+    if rollout_str && rollout_str.to_f > 0.0 && rollout_str.to_f < 1.0 && status != "draft"
+      supply_args[:release_status] = "inProgress"
+      supply_args[:rollout] = rollout_str.to_s
+      UI.message("Uploading to Google Play Production as Staged Rollout (#{(rollout_str.to_f * 100).to_i}%)...")
+    else
+      UI.message("Uploading to Google Play Production (Status: #{supply_args[:release_status]})...")
+    end
+
+    begin
+      upload_to_play_store(supply_args)
+    rescue => e
+      if e.message.include?("status draft may be created on draft app")
+        UI.important("⚠️ App is in 'Draft' state in Google Play Console. Retrying upload with release_status: 'draft'...")
+        supply_args[:release_status] = "draft"
+        supply_args.delete(:rollout)
+        upload_to_play_store(supply_args)
+      else
+        raise e
+      end
+    end
+
+    UI.success("🎉 Google Play Production deployment completed for #{package}!")
+  end
+end
+
+# ==============================================================================
+# IOS PLATFORM
+# ==============================================================================
+platform :ios do
+  private_lane :load_asc_api_key do
+    key_id = ENV["APP_STORE_CONNECT_KEY_ID"] || ENV["APP_STORE_CONNECT_API_KEY_ID"] || "3U5GRBXLAR"
+    issuer_id = ENV["APP_STORE_CONNECT_ISSUER_ID"] || "47e0206d-5840-4dbb-b8d7-80f19523322d"
+    key_content_b64 = ENV["APP_STORE_CONNECT_API_KEY_BASE64"]
+
+    p8_path = ENV["APP_STORE_CONNECT_P8_PATH"] || ENV["APP_STORE_CONNECT_API_KEY_PATH"]
+    default_key_path = File.join(project_root, "AuthKey_#{key_id}.p8")
+    key_path = if p8_path && !p8_path.empty?
+                 File.expand_path(p8_path, project_root)
+               elsif File.exist?(default_key_path)
+                 default_key_path
+               end
+
+    # Important: Remove APP_STORE_CONNECT_API_KEY_PATH from ENV.
+    # Deliver and Pilot actions conflict if APP_STORE_CONNECT_API_KEY_PATH is in ENV
+    # when an 'api_key' object is also explicitly passed.
+    ENV.delete("APP_STORE_CONNECT_API_KEY_PATH")
+    ENV.delete("DELIVER_API_KEY_PATH")
+    ENV.delete("PILOT_API_KEY_PATH")
+
+    if (key_id.nil? || key_id.empty?) || (issuer_id.nil? || issuer_id.empty?)
+      UI.user_error!("Missing App Store Connect credentials: Set APP_STORE_CONNECT_KEY_ID and APP_STORE_CONNECT_ISSUER_ID.")
+    end
+
+    if key_content_b64 && !key_content_b64.empty?
+      app_store_connect_api_key(
+        key_id: key_id,
+        issuer_id: issuer_id,
+        key_content: key_content_b64,
+        is_key_content_base64: true,
+        in_house: false
+      )
+    elsif key_path && File.exist?(key_path)
+      app_store_connect_api_key(
+        key_id: key_id,
+        issuer_id: issuer_id,
+        key_filepath: key_path,
+        in_house: false
+      )
+    else
+      UI.user_error!(
+        "App Store Connect AuthKey .p8 file not found!\n" \
+        "Provide either:\n" \
+        "  1. APP_STORE_CONNECT_P8_PATH or APP_STORE_CONNECT_API_KEY_PATH pointing to AuthKey_#{key_id}.p8\n" \
+        "  2. APP_STORE_CONNECT_API_KEY_BASE64 containing base64-encoded key content\n" \
+        "Generate this key in App Store Connect -> Users and Access -> Integrations -> App Store Connect API."
+      )
+    end
+  end
+
+  desc "Validate iOS build environment, Xcode, CocoaPods, certificates and App Store Connect credentials"
+  lane :validate do
+    UI.header("🔍 VALIDATING IOS CONFIGURATION")
+    errors = []
+    warnings = []
+
+    # 1. macOS Host Check
+    unless RUBY_PLATFORM =~ /darwin/i
+      UI.user_error!("iOS build and release workflows require a macOS environment with Xcode installed.")
+    end
+    UI.success("✓ macOS host system verified: #{`sw_vers -productVersion`.strip}")
+
+    # 2. Xcode CLI Tools
+    xcode_path = `xcode-select -p 2>/dev/null`.strip
+    if xcode_path.empty?
+      errors << "Xcode CLI tools not found. Run 'xcode-select --install'."
+    else
+      xcode_ver = `xcodebuild -version 2>/dev/null`.lines.first&.strip || "Xcode installed"
+      UI.success("✓ #{xcode_ver} (#{xcode_path})")
+    end
+
+    # 3. CocoaPods
+    pod_ver = `pod --version 2>/dev/null`.strip
+    if pod_ver.empty?
+      warnings << "CocoaPods command not found in PATH."
+    else
+      UI.success("✓ CocoaPods verified: #{pod_ver}")
+    end
+
+    # 4. Flutter SDK
+    flutter = check_flutter_installed
+    UI.success("✓ Flutter SDK detected: #{flutter}")
+
+    # 5. Pubspec Version
+    version_info = read_pubspec_version
+    UI.success("✓ App Version: #{version_info[:full]} (VersionName: #{version_info[:version_name]}, BuildNumber: #{version_info[:build_number]})")
+
+    # 6. iOS Bundle Identifier & Team
+    pbxproj = File.join(project_root, "ios/Runner.xcodeproj/project.pbxproj")
+    if File.exist?(pbxproj)
+      content = File.read(pbxproj)
+      bundle_match = content.match(/PRODUCT_BUNDLE_IDENTIFIER\s*=\s*(com\.goalverse\.footballsos);/)
+      team_match = content.match(/DEVELOPMENT_TEAM\s*=\s*([A-Z0-9]+);/)
+
+      if bundle_match
+        UI.success("✓ iOS Bundle Identifier: #{bundle_match[1]}")
+      else
+        errors << "Could not verify 'PRODUCT_BUNDLE_IDENTIFIER = com.goalverse.footballsos' in project.pbxproj"
+      end
+
+      if team_match
+        UI.success("✓ Apple Developer Team ID: #{team_match[1]}")
+      else
+        warnings << "DEVELOPMENT_TEAM not specified in project.pbxproj"
+      end
+    else
+      errors << "Missing ios/Runner.xcodeproj/project.pbxproj"
+    end
+
+    # 7. App Store Connect API Credentials
+    key_id = ENV["APP_STORE_CONNECT_KEY_ID"] || ENV["APP_STORE_CONNECT_API_KEY_ID"] || "3U5GRBXLAR"
+    issuer_id = ENV["APP_STORE_CONNECT_ISSUER_ID"] || "47e0206d-5840-4dbb-b8d7-80f19523322d"
+    default_key = File.join(project_root, "AuthKey_#{key_id}.p8")
+    p8_path = ENV["APP_STORE_CONNECT_P8_PATH"] || ENV["APP_STORE_CONNECT_API_KEY_PATH"]
+    key_path = if p8_path && !p8_path.empty?
+                 File.expand_path(p8_path, project_root)
+               elsif File.exist?(default_key)
+                 default_key
+               end
+    key_b64 = ENV["APP_STORE_CONNECT_API_KEY_BASE64"]
+
+    if key_id && issuer_id && (key_path || key_b64)
+      UI.success("✓ App Store Connect API Key configured: KeyID #{key_id}")
+    else
+      warnings << "App Store Connect API Key missing (Set APP_STORE_CONNECT_KEY_ID, APP_STORE_CONNECT_ISSUER_ID and APP_STORE_CONNECT_P8_PATH or _BASE64 for TestFlight/App Store uploads)"
+    end
+
+    # 8. Metadata Structure (6 Languages)
+    required_locales = %w[tr en-US de-DE es-ES fr-FR it]
+    meta_base = File.join(project_root, "fastlane/metadata/ios")
+    if Dir.exist?(meta_base)
+      missing_locales = required_locales.reject { |loc| Dir.exist?(File.join(meta_base, loc)) }
+      if missing_locales.empty?
+        UI.success("✓ All 6 required iOS locales present: #{required_locales.join(', ')}")
+      else
+        warnings << "Missing iOS metadata folders for locales: #{missing_locales.join(', ')}"
+      end
+    else
+      warnings << "iOS metadata folder missing at #{meta_base}"
+    end
+
+    # Summary
+    if errors.any?
+      errors.each { |err| UI.error("❌ #{err}") }
+      UI.user_error!("iOS validation failed with #{errors.count} error(s). Please fix the issues above.")
+    end
+
+    warnings.each { |warn| UI.important("⚠️  #{warn}") }
+    UI.success("🎉 iOS configuration is valid!")
+  end
+
+  desc "Build signed iOS release Archive & IPA for App Store / TestFlight"
+  lane :build do |options|
+    UI.header("📦 BUILDING IOS RELEASE ARCHIVE & IPA")
+    check_flutter_installed
+
+    unless RUBY_PLATFORM =~ /darwin/i
+      UI.user_error!("Building an iOS IPA requires macOS and Xcode.")
+    end
+
+    ipa_files = Dir.glob(File.join(project_root, "build/ios/ipa/*.ipa"))
+    if (options[:skip_build] || ENV["SKIP_BUILD"] == "true") && ipa_files.any?
+      version_info = read_pubspec_version
+      ipa_path = ipa_files.first
+      UI.important("⏩ Reusing existing IPA due to SKIP_BUILD=true (Skipping Xcode recompilation):")
+      UI.success("   Path: #{ipa_path}")
+      UI.success("   Size: #{human_file_size(ipa_path)}")
+      UI.success("   Version: #{version_info[:full]}")
+      next
+    end
+
+    # Ensure latest App Store provisioning profile is installed
+    begin
+      api_key = load_asc_api_key
+      bundle_id = ENV.fetch("IOS_BUNDLE_ID", "com.goalverse.footballsos")
+      UI.message("Fetching latest App Store provisioning profile for #{bundle_id}...")
+      get_provisioning_profile(
+        api_key: api_key,
+        app_identifier: bundle_id,
+        output_path: File.join(project_root, "private_keys"),
+        readonly: true
+      )
+    rescue => e
+      UI.important("Note: Could not refresh provisioning profile via API: #{e.message}")
+    end
+
+    # Clear old IPAs before fresh build
+    FileUtils.rm_f(Dir.glob(File.join(project_root, "build/ios/ipa/*.ipa")))
+
+    # Run tests & analyzer
+    UI.message("Running quality checks (analyze & tests)...")
+    version_info = read_pubspec_version
+    export_plist = File.join(project_root, "ios/ExportOptions.plist")
+    export_flag = File.exist?(export_plist) ? " --export-options-plist=ios/ExportOptions.plist" : ""
+    Dir.chdir(project_root) do
+      sh("flutter analyze")
+      sh("flutter test --exclude-tags=generator")
+
+      UI.message("Compiling Release IPA for version #{version_info[:full]}...")
+      sh("flutter build ipa --release#{export_flag}")
+    end
+
+    ipa_files = Dir.glob(File.join(project_root, "build/ios/ipa/*.ipa"))
+    if ipa_files.empty?
+      UI.user_error!("IPA build failed: No .ipa file found in build/ios/ipa/")
+    end
+
+    ipa_path = ipa_files.first
+    UI.success("🎉 iOS IPA created successfully:")
+    UI.success("   Path: #{ipa_path}")
+    UI.success("   Size: #{human_file_size(ipa_path)}")
+    UI.success("   Version: #{version_info[:full]}")
+  end
+
+  desc "Build signed IPA and upload to TestFlight via App Store Connect API"
+  lane :beta do |options|
+    UI.header("🚀 DEPLOYING TO APPLE TESTFLIGHT")
+    validate
+
+    api_key = load_asc_api_key
+    bundle_id = ENV.fetch("IOS_BUNDLE_ID", "com.goalverse.footballsos")
+
+    # Guarantee unique iOS build number (unless skip_build is active)
+    unless options[:skip_build] || ENV["SKIP_BUILD"] == "true"
+      ensure_unique_ios_build_number(api_key, bundle_id)
+    end
+
+    # Build fresh IPA (unless skipped)
+    build(options) unless options[:skip_build] || ENV["SKIP_BUILD"] == "true"
+
+    ipa_files = Dir.glob(File.join(project_root, "build/ios/ipa/*.ipa"))
+    UI.user_error!("No .ipa file found in build/ios/ipa/") if ipa_files.empty?
+    ipa_path = ipa_files.first
+
+    ENV.delete("APP_STORE_CONNECT_API_KEY_PATH")
+    ENV.delete("PILOT_API_KEY_PATH")
+
+    UI.message("Uploading #{ipa_path} to TestFlight for #{bundle_id}...")
+    upload_to_testflight(
+      api_key: api_key,
+      app_identifier: bundle_id,
+      ipa: ipa_path,
+      skip_waiting_for_build_processing: true,
+      distribute_external: false
+    )
+
+    UI.success("🎉 TestFlight build uploaded successfully for #{bundle_id}!")
+  end
+
+  desc "Upload IPA, 6-Language Metadata, and Screenshots for App Store Review (Requires CONFIRM_PRODUCTION_RELEASE=true)"
+  lane :production do |options|
+    UI.header("🚨 APPLE APP STORE PRODUCTION SUBMISSION")
+
+    unless ENV["CONFIRM_PRODUCTION_RELEASE"] == "true"
+      UI.user_error!(
+        "APP STORE PRODUCTION SUBMISSION BLOCKED FOR SAFETY!\n" \
+        "To publish to the App Store, you must explicitly confirm:\n" \
+        "  CONFIRM_PRODUCTION_RELEASE=true bundle exec fastlane ios production\n" \
+        "Always test TestFlight builds thoroughly before submitting to App Store Review."
+      )
+    end
+
+    validate
+
+    api_key = load_asc_api_key
+    bundle_id = ENV.fetch("IOS_BUNDLE_ID", "com.goalverse.footballsos")
+
+    # Guarantee unique iOS build number (unless skip_build is active)
+    unless options[:skip_build] || ENV["SKIP_BUILD"] == "true"
+      ensure_unique_ios_build_number(api_key, bundle_id)
+    end
+
+    # Build fresh IPA (unless skipped)
+    build(options) unless options[:skip_build] || ENV["SKIP_BUILD"] == "true"
+
+    ipa_files = Dir.glob(File.join(project_root, "build/ios/ipa/*.ipa"))
+    UI.user_error!("No .ipa file found in build/ios/ipa/") if ipa_files.empty?
+    ipa_path = ipa_files.first
+
+    bundle_id = ENV.fetch("IOS_BUNDLE_ID", "com.goalverse.footballsos")
+    meta_path = File.join(project_root, "fastlane/metadata/ios")
+    screenshots_path = File.join(project_root, "fastlane/screenshots")
+
+    ENV.delete("APP_STORE_CONNECT_API_KEY_PATH")
+    ENV.delete("DELIVER_API_KEY_PATH")
+
+    UI.message("Uploading IPA and localized metadata to App Store Connect...")
+    deliver(
+      api_key: api_key,
+      app_identifier: bundle_id,
+      ipa: ipa_path,
+      metadata_path: File.exist?(meta_path) ? meta_path : nil,
+      screenshots_path: File.exist?(screenshots_path) ? screenshots_path : nil,
+      skip_binary_upload: false,
+      skip_metadata: !File.exist?(meta_path),
+      skip_screenshots: (ENV["SKIP_SCREENSHOTS"] == "true" || !File.exist?(screenshots_path)),
+      overwrite_screenshots: true,
+      submit_for_review: ENV.fetch("SUBMIT_FOR_REVIEW", "false") == "true",
+      automatic_release: false,
+      force: true,
+      ignore_language_directory_validation: true,
+      precheck_include_in_app_purchases: false
+    )
+
+    UI.success("🎉 App Store Connect submission completed for #{bundle_id}!")
+  end
+
+  desc "Upload screenshots and localized metadata to App Store Connect without re-building IPA"
+  lane :upload_screenshots do
+    validate
+    api_key = load_asc_api_key
+    bundle_id = ENV.fetch("IOS_BUNDLE_ID", "com.goalverse.footballsos")
+    meta_path = File.join(project_root, "fastlane/metadata/ios")
+    screenshots_path = File.join(project_root, "fastlane/screenshots")
+
+    ENV.delete("APP_STORE_CONNECT_API_KEY_PATH")
+    ENV.delete("DELIVER_API_KEY_PATH")
+
+    UI.message("Uploading localized metadata and screenshots to App Store Connect...")
+    deliver(
+      api_key: api_key,
+      app_identifier: bundle_id,
+      metadata_path: File.exist?(meta_path) ? meta_path : nil,
+      screenshots_path: File.exist?(screenshots_path) ? screenshots_path : nil,
+      skip_binary_upload: true,
+      skip_metadata: false,
+      skip_screenshots: false,
+      overwrite_screenshots: true,
+      force: true,
+      ignore_language_directory_validation: true,
+      precheck_include_in_app_purchases: false
+    )
+    UI.success("🎉 Screenshots and metadata uploaded successfully to App Store Connect!")
+  end
+end

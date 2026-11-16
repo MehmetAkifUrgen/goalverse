@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/providers/auth_providers.dart';
@@ -210,22 +211,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   void _showTermsDialog() {
+    final l10n = AppLocalizations.of(context)!;
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Goalverse Kullanım Koşulları ve Gizlilik'),
-        content: const SingleChildScrollView(
-          child: Text(
-            'Goalverse Kullanım Koşulları:\n\n'
-            '1. Hesap Güvenliği: E-posta ve şifre bilgileriniz Firebase Authentication güvencesiyle saklanır; şifreleriniz hiçbir zaman veritabanında açık metin olarak tutulmaz.\n\n'
-            '2. Oyun Verileri: ELO puanınız, galibiyet seriniz ve profil adınız liderlik tablosu ve çok oyunculu maç eşleşmeleri için kullanılır.\n\n'
-            '3. Hesap Silme: Ayarlar ekranından istediğiniz zaman hesabınızı ve ilişkili tüm profil verilerinizi kalıcı olarak silebilirsiniz.',
-          ),
+        title: Text(l10n.termsAndPrivacyDialogTitle),
+        content: SingleChildScrollView(
+          child: Text(l10n.termsAndPrivacyDialogBody),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Kapat'),
+            child: Text(l10n.close),
           ),
           ElevatedButton(
             onPressed: () {
@@ -235,7 +232,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               });
               Navigator.of(ctx).pop();
             },
-            child: const Text('Okudum, Onaylıyorum'),
+            child: Text(l10n.acceptTermsButton),
           ),
         ],
       ),
@@ -394,10 +391,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                           TextCapitalization.words,
                                       enabled: !_isLoading,
                                       textInputAction: TextInputAction.next,
-                                      decoration: const InputDecoration(
-                                        labelText: 'Ad Soyad',
-                                        hintText: 'Adınızı ve soyadınızı girin',
-                                        prefixIcon: Icon(
+                                      decoration: InputDecoration(
+                                        labelText: l10n.fullNameLabel,
+                                        hintText: l10n.fullNameHint,
+                                        prefixIcon: const Icon(
                                           Icons.person_outline_rounded,
                                         ),
                                       ),
@@ -643,6 +640,33 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           ),
                           const SizedBox(height: AppSpacing.md),
 
+                          // Apple Sign-In Button (HIG / Guideline 4.8: full-width equal prominence)
+                          FutureBuilder<bool>(
+                            future: SignInWithApple.isAvailable(),
+                            builder: (context, snapshot) {
+                              if (snapshot.data != true) {
+                                return const SizedBox.shrink();
+                              }
+                              return Padding(
+                                padding: const EdgeInsets.only(bottom: 10),
+                                child: SizedBox(
+                                  height: 48,
+                                  child: SignInWithAppleButton(
+                                    key: const Key('apple_sign_in_button'),
+                                    text: l10n.appleLogin,
+                                    style: isDark
+                                        ? SignInWithAppleButtonStyle.white
+                                        : SignInWithAppleButtonStyle.black,
+                                    borderRadius: BorderRadius.circular(14),
+                                    onPressed: _isLoading
+                                        ? () {}
+                                        : _handleSignInWithApple,
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+
                           // Google Sign-In Button
                           _SocialAuthButton(
                             key: const Key('google_sign_in_button'),
@@ -652,33 +676,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           ),
                           const SizedBox(height: 10),
 
-                          // Apple & Guest Row
-                          Row(
-                            children: [
-                              Expanded(
-                                child: SecondaryButton(
-                                  label: l10n.appleLogin,
-                                  icon: Icons.apple,
-                                  expand: true,
-                                  onTap: _isLoading
-                                      ? null
-                                      : _handleSignInWithApple,
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: SecondaryButton(
-                                  key: const Key('guest_sign_in_button'),
-                                  label: l10n.guestLogin,
-                                  icon: Icons.play_arrow_rounded,
-                                  iconColor: AppColors.primary,
-                                  expand: true,
-                                  onTap: _isLoading
-                                      ? null
-                                      : _handleSignInAnonymously,
-                                ),
-                              ),
-                            ],
+                          // Guest Login Button
+                          SecondaryButton(
+                            key: const Key('guest_sign_in_button'),
+                            label: l10n.guestLogin,
+                            icon: Icons.play_arrow_rounded,
+                            iconColor: AppColors.primary,
+                            expand: true,
+                            onTap: _isLoading
+                                ? null
+                                : _handleSignInAnonymously,
                           ),
                         ],
                       ),
@@ -736,7 +743,7 @@ class _AuthHeroHeader extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            '${AppConstants.appSubtitleTr} • ELO puanını ve kariyer istatistiklerini tüm cihazlarında koru.',
+            AppLocalizations.of(context)!.heroSubtitle,
             textAlign: TextAlign.center,
             style: AppTypography.description(
               fontSize: 12.5,

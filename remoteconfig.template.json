@@ -1,0 +1,60 @@
+{
+  "parameters": {
+    "latest_app_version": {
+      "defaultValue": {
+        "value": "1.1.1"
+      },
+      "description": "Latest published app version on App Store and Google Play. Triggers optional update prompt when higher than installed version.",
+      "valueType": "STRING"
+    },
+    "min_required_app_version": {
+      "defaultValue": {
+        "value": "1.0.0"
+      },
+      "description": "Minimum supported app version. Triggers non-dismissible forced update dialog when higher than installed version.",
+      "valueType": "STRING"
+    },
+    "ads_enabled": {
+      "defaultValue": {
+        "value": "true"
+      },
+      "description": "Master switch for all ads.",
+      "valueType": "BOOLEAN"
+    },
+    "banner_ads_enabled": {
+      "defaultValue": {
+        "value": "true"
+      },
+      "description": "Toggle banner ads.",
+      "valueType": "BOOLEAN"
+    },
+    "interstitial_frequency": {
+      "defaultValue": {
+        "value": "3"
+      },
+      "description": "Number of games between interstitial ads.",
+      "valueType": "NUMBER"
+    },
+    "rewarded_ads_enabled": {
+      "defaultValue": {
+        "value": "true"
+      },
+      "description": "Toggle rewarded video ads.",
+      "valueType": "BOOLEAN"
+    },
+    "premium_feature_keys_json": {
+      "defaultValue": {
+        "value": "[\"pro_benefit_no_ads\",\"pro_benefit_frames\",\"pro_benefit_badge\",\"pro_benefit_board_themes\",\"pro_benefit_detailed_stats\",\"pro_benefit_extended_history\",\"pro_benefit_profile_customization\"]"
+      },
+      "description": "JSON array of enabled Football SOS Pro feature keys.",
+      "valueType": "JSON"
+    },
+    "disabled_store_product_ids_json": {
+      "defaultValue": {
+        "value": "[]"
+      },
+      "description": "JSON array of temporarily disabled cosmetic store product IDs.",
+      "valueType": "JSON"
+    }
+  }
+}

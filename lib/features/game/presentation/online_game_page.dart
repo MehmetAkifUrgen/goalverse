@@ -12,6 +12,7 @@ import '../../../core/providers/settings_and_stats_provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/stadium_visuals.dart';
 import '../../../data/models/freezed/entity_models.dart';
+import '../../../data/repositories/web_data_store.dart';
 import '../data/online_match_service.dart';
 import '../domain/online_game_model.dart';
 import 'player_search_bottom_sheet.dart';
@@ -387,9 +388,17 @@ class _OnlineGamePageState extends ConsumerState<OnlineGamePage> {
                               (item.byUserId == game.player1Id
                                   ? game.player1Name
                                   : (game.player2Name ?? 'Oyuncu 2'));
+                          final resolvedPlayerName = item.playerName ??
+                              (item.playerId != null
+                                  ? WebDataStore.instance.players
+                                      .where((p) => p.id == item.playerId)
+                                      .map((p) => p.name)
+                                      .firstOrNull
+                                  : null) ??
+                              '';
                           final label = switch (item.type) {
                             'move' =>
-                              '⚽ [Tur ${item.roundNumber}] $actor: ${item.playerName ?? item.playerId ?? ''} (Kare ${(item.cellIndex ?? 0) + 1})',
+                              '⚽ [${l10n.roundLabel} ${item.roundNumber}] $actor: $resolvedPlayerName (${(item.cellIndex ?? 0) + 1})',
                             'pass' =>
                               '⏭️ [Tur ${item.roundNumber}] ${l10n.playerPassedTurn(actor)}',
                             'timeout' =>
@@ -593,7 +602,7 @@ class _OnlineGamePageState extends ConsumerState<OnlineGamePage> {
                           ),
                         ),
                         Text(
-                          'TUR SKORU',
+                          l10n.roundScoreHeader,
                           style: AppTypography.label(
                             fontSize: 10,
                             color: AppColors.trophyGold,
@@ -802,7 +811,7 @@ class _OnlineGamePageState extends ConsumerState<OnlineGamePage> {
             appBar: AppBar(
               title: Row(
                 children: [
-                  Text('Oda: ${game.roomCode}'),
+                  Text(l10n.onlineRoomCodeLabel(game.roomCode)),
                   const SizedBox(width: 8),
                   Container(
                     padding: const EdgeInsets.symmetric(
@@ -815,7 +824,7 @@ class _OnlineGamePageState extends ConsumerState<OnlineGamePage> {
                       border: Border.all(color: AppColors.border),
                     ),
                     child: Text(
-                      '${game.totalRounds} Tur • ${game.roundsToWin} Galibiyet',
+                      l10n.onlineRoundsFormat(game.totalRounds, game.roundsToWin),
                       style: AppTypography.label(
                         fontSize: 10.5,
                         color: AppColors.trophyGold,
@@ -844,16 +853,16 @@ class _OnlineGamePageState extends ConsumerState<OnlineGamePage> {
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: AppColors.electricLime),
                   ),
-                  child: const Row(
+                  child: Row(
                     children: [
-                      Icon(
+                      const Icon(
                         Icons.circle,
                         color: AppColors.electricLime,
                         size: 9,
                       ),
-                      SizedBox(width: 6),
+                      const SizedBox(width: 6),
                       Text(
-                        'CANLI',
+                        l10n.liveBadge,
                         style: TextStyle(
                           color: AppColors.electricLime,
                           fontWeight: FontWeight.w800,
@@ -924,7 +933,7 @@ class _OnlineGamePageState extends ConsumerState<OnlineGamePage> {
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       Text(
-                                        'TUR ${game.roundNumber}',
+                                        '${l10n.roundLabel.toUpperCase()} ${game.roundNumber}',
                                         style: AppTypography.label(
                                           fontSize: 10,
                                           color: AppColors.trophyGold,
@@ -943,7 +952,7 @@ class _OnlineGamePageState extends ConsumerState<OnlineGamePage> {
                                         ),
                                       ),
                                       Text(
-                                        'Hedef: ${game.roundsToWin}',
+                                        l10n.targetWinsLabel(game.roundsToWin),
                                         style: AppTypography.description(
                                           fontSize: 9.5,
                                           color: AppColors.textMuted,
@@ -1222,7 +1231,7 @@ class _OnlineGamePageState extends ConsumerState<OnlineGamePage> {
               border: Border.all(color: AppColors.trophyGold),
             ),
             child: Text(
-              'TUR ${game.roundNumber} TAMAMLANDI',
+              l10n.roundCompletedBadge(game.roundNumber),
               style: AppTypography.label(
                 fontSize: 11,
                 color: AppColors.trophyGold,
@@ -1475,7 +1484,8 @@ class _OnlineGamePageState extends ConsumerState<OnlineGamePage> {
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                'T${game.roundNumber}',
+                                AppLocalizations.of(context)!
+                                    .roundIndicatorShort(game.roundNumber),
                                 style: AppTypography.label(
                                   fontSize: 10,
                                   color: AppColors.trophyGold,

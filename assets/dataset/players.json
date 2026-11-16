@@ -2231,7 +2231,7 @@
     "clues": [
       "Uyruk: DE | Mevki: Orta Saha",
       "Kariyerinde 135 gol ve 92 asist üretti (Overall: 87).",
-      "Oynadığı kulüpler: Borussia Dortmund, Manchester City, FC Barcelona",
+      "Oynadığı kulüpler: Borussia Dortmund, Manchester City, FC Barcelona, Galatasaray",
       "Dortmund ile ŞL finali oynayan, Man City kaptanı olarak 2023'te üçleme yapan ve Barcelona'da da oynayan Türk asıllı Alman yıldız.",
       "Baş harfleri: İ.G. (13 harfli)"
     ],
@@ -2239,7 +2239,8 @@
     "clubs": [
       "team_16",
       "team_281",
-      "team_131"
+      "team_131",
+      "team_141"
     ]
   },
   {
@@ -13112,6 +13113,461 @@
     "photoAssetPath": null,
     "clubs": [
       "team_148"
+    ]
+  },
+  {
+    "id": "player_0404",
+    "name": "Pedro",
+    "normalizedName": "pedro",
+    "aliases": [
+      "Pedro",
+      "Pedro Rodriguez",
+      "Pedro Rodríguez",
+      "Pedro Ledesma",
+      "Pedro Rodriguez Ledesma"
+    ],
+    "nationality": "ES",
+    "position": "FW",
+    "verified": true,
+    "eaFcOverall": 83,
+    "marketValueEuro": 40000000,
+    "age": 38,
+    "goalsCareer": 175,
+    "assistsCareer": 112,
+    "speedRating": 86,
+    "clGoals": 16,
+    "clues": [
+      "Uyruk: ES | Mevki: Forvet / Kanat",
+      "Kariyerinde 175 gol ve 112 asist üretti (Overall: 83).",
+      "Oynadığı kulüpler: FC Barcelona, Chelsea, AS Roma",
+      "Barcelona'nın 6 kupalı efsane sezonunda her kulvarda gol atan, Dünya Kupası ve Premier League şampiyonu İspanyol kanat.",
+      "Baş harfleri: P. (5 harfli)"
+    ],
+    "photoAssetPath": null,
+    "clubs": [
+      "team_131",
+      "team_631",
+      "team_12"
+    ]
+  },
+  {
+    "id": "player_0405",
+    "name": "Diego Costa",
+    "normalizedName": "diego costa",
+    "aliases": [
+      "Diego Costa",
+      "Costa",
+      "diego da silva costa"
+    ],
+    "nationality": "ES",
+    "position": "FW",
+    "verified": true,
+    "eaFcOverall": 86,
+    "marketValueEuro": 60000000,
+    "age": 37,
+    "goalsCareer": 192,
+    "assistsCareer": 74,
+    "speedRating": 81,
+    "clGoals": 11,
+    "clues": [
+      "Uyruk: ES | Mevki: Forvet / Santrfor",
+      "Kariyerinde 192 gol ve 74 asist üretti (Overall: 86).",
+      "Oynadığı kulüpler: Atlético Madrid, Chelsea",
+      "Savaşçı tarzıyla hem Atlético Madrid ile La Liga hem de Chelsea ile iki Premier League şampiyonluğu yaşayan İspanyol santrfor.",
+      "Baş harfleri: D.C. (10 harfli)"
+    ],
+    "photoAssetPath": null,
+    "clubs": [
+      "team_13",
+      "team_631"
+    ]
+  },
+  {
+    "id": "player_0406",
+    "name": "Marcos Alonso",
+    "normalizedName": "marcos alonso",
+    "aliases": [
+      "Marcos Alonso",
+      "Marcos Alonso Mendoza",
+      "Alonso"
+    ],
+    "nationality": "ES",
+    "position": "DF",
+    "verified": true,
+    "eaFcOverall": 81,
+    "marketValueEuro": 35000000,
+    "age": 35,
+    "goalsCareer": 46,
+    "assistsCareer": 38,
+    "speedRating": 77,
+    "clGoals": 2,
+    "clues": [
+      "Uyruk: ES | Mevki: Defans / Sol Bek",
+      "Kariyerinde 46 gol ve 38 asist üretti (Overall: 81).",
+      "Oynadığı kulüpler: Real Madrid, Chelsea, FC Barcelona",
+      "Real Madrid altyapısından çıkıp Chelsea ile Şampiyonlar Ligi ve Premier League, Barcelona ile La Liga kazanan frikik ustası sol bek.",
+      "Baş harfleri: M.A. (12 harfli)"
+    ],
+    "photoAssetPath": null,
+    "clubs": [
+      "team_418",
+      "team_631",
+      "team_131"
+    ]
+  },
+  {
+    "id": "player_0407",
+    "name": "Fernando Reges",
+    "normalizedName": "fernando reges",
+    "aliases": [
+      "Fernando",
+      "Fernando Reges",
+      "Fernando Francisco Reges"
+    ],
+    "nationality": "BR",
+    "position": "MF",
+    "verified": true,
+    "eaFcOverall": 81,
+    "marketValueEuro": 18000000,
+    "age": 38,
+    "goalsCareer": 26,
+    "assistsCareer": 34,
+    "speedRating": 70,
+    "clGoals": 3,
+    "clues": [
+      "Uyruk: BR | Mevki: MF",
+      "Kariyerinde 26 gol ve 34 asist üretti (Overall: 81).",
+      "Oynadığı kulüpler: FC Porto, Manchester City, Galatasaray, Sevilla FC",
+      "FC Porto, Manchester City, Galatasaray ve Sevilla FC formaları giyen Brezilyalı ön libero.",
+      "Baş harfleri: F."
+    ],
+    "photoAssetPath": null,
+    "clubs": [
+      "team_720",
+      "team_281",
+      "team_141",
+      "team_368"
+    ]
+  },
+  {
+    "id": "player_0408",
+    "name": "Elano Blumer",
+    "normalizedName": "elano blumer",
+    "aliases": [
+      "Elano",
+      "Elano Blumer"
+    ],
+    "nationality": "BR",
+    "position": "MF",
+    "verified": true,
+    "eaFcOverall": 81,
+    "marketValueEuro": 15000000,
+    "age": 45,
+    "goalsCareer": 95,
+    "assistsCareer": 82,
+    "speedRating": 77,
+    "clGoals": 4,
+    "clues": [
+      "Uyruk: BR | Mevki: MF",
+      "Kariyerinde 95 gol ve 82 asist üretti (Overall: 81).",
+      "Oynadığı kulüpler: Manchester City, Galatasaray",
+      "Manchester City ve Galatasaray formaları giyen Brezilyalı ofansif orta saha.",
+      "Baş harfleri: E."
+    ],
+    "photoAssetPath": null,
+    "clubs": [
+      "team_281",
+      "team_141"
+    ]
+  },
+  {
+    "id": "player_0409",
+    "name": "Jason Denayer",
+    "normalizedName": "jason denayer",
+    "aliases": [
+      "Denayer",
+      "Jason Denayer"
+    ],
+    "nationality": "BE",
+    "position": "DF",
+    "verified": true,
+    "eaFcOverall": 79,
+    "marketValueEuro": 25000000,
+    "age": 31,
+    "goalsCareer": 14,
+    "assistsCareer": 8,
+    "speedRating": 79,
+    "clGoals": 1,
+    "clues": [
+      "Uyruk: BE | Mevki: DF",
+      "Kariyerinde 14 gol ve 8 asist üretti (Overall: 79).",
+      "Oynadığı kulüpler: Manchester City, Galatasaray, Olympique Lyon",
+      "Manchester City, Galatasaray ve Olympique Lyon formaları giyen Belçikalı stoper.",
+      "Baş harfleri: J."
+    ],
+    "photoAssetPath": null,
+    "clubs": [
+      "team_281",
+      "team_141",
+      "team_1041"
+    ]
+  },
+  {
+    "id": "player_0410",
+    "name": "Leroy Sané",
+    "normalizedName": "leroy sane",
+    "aliases": [
+      "Leroy Sane",
+      "Sane",
+      "Sané"
+    ],
+    "nationality": "DE",
+    "position": "FW",
+    "verified": true,
+    "eaFcOverall": 86,
+    "marketValueEuro": 65000000,
+    "age": 30,
+    "goalsCareer": 122,
+    "assistsCareer": 115,
+    "speedRating": 92,
+    "clGoals": 24,
+    "clues": [
+      "Uyruk: DE | Mevki: FW",
+      "Kariyerinde 122 gol ve 115 asist üretti (Overall: 86).",
+      "Oynadığı kulüpler: Manchester City, Bayern Munich, Galatasaray",
+      "Manchester City, Bayern Münih ve Galatasaray formaları giyen Alman kanat oyuncusu.",
+      "Baş harfleri: L."
+    ],
+    "photoAssetPath": null,
+    "clubs": [
+      "team_281",
+      "team_27",
+      "team_141"
+    ]
+  },
+  {
+    "id": "player_0411",
+    "name": "Alexandre Lacazette",
+    "normalizedName": "alexandre lacazette",
+    "aliases": [
+      "Lacazette",
+      "Alexandre Lacazette"
+    ],
+    "nationality": "FR",
+    "position": "FW",
+    "verified": true,
+    "eaFcOverall": 84,
+    "marketValueEuro": 70000000,
+    "age": 35,
+    "goalsCareer": 248,
+    "assistsCareer": 74,
+    "speedRating": 80,
+    "clGoals": 16,
+    "clues": [
+      "Uyruk: FR | Mevki: FW",
+      "Kariyerinde 248 gol ve 74 asist üretti (Overall: 84).",
+      "Oynadığı kulüpler: Olympique Lyon, Arsenal",
+      "Olympique Lyon ve Arsenal formalarıyla 200+ gol atan Fransız forvet.",
+      "Baş harfleri: A."
+    ],
+    "photoAssetPath": null,
+    "clubs": [
+      "team_1041",
+      "team_11"
+    ]
+  },
+  {
+    "id": "player_0412",
+    "name": "Mathieu Valbuena",
+    "normalizedName": "mathieu valbuena",
+    "aliases": [
+      "Valbuena",
+      "Mathieu Valbuena"
+    ],
+    "nationality": "FR",
+    "position": "MF",
+    "verified": true,
+    "eaFcOverall": 81,
+    "marketValueEuro": 14000000,
+    "age": 42,
+    "goalsCareer": 94,
+    "assistsCareer": 146,
+    "speedRating": 81,
+    "clGoals": 9,
+    "clues": [
+      "Uyruk: FR | Mevki: MF",
+      "Kariyerinde 94 gol ve 146 asist üretti (Overall: 81).",
+      "Oynadığı kulüpler: Olympique Marseille, Olympique Lyon, Fenerbahçe",
+      "Olympique Marseille, Olympique Lyon ve Fenerbahçe formaları giyen Fransız oyun kurucu.",
+      "Baş harfleri: M."
+    ],
+    "photoAssetPath": null,
+    "clubs": [
+      "team_244",
+      "team_1041",
+      "team_36"
+    ]
+  },
+  {
+    "id": "player_0413",
+    "name": "Bafétimbi Gomis",
+    "normalizedName": "bafetimbi gomis",
+    "aliases": [
+      "Gomis",
+      "Bafetimbi Gomis",
+      "Bafétimbi Gomis"
+    ],
+    "nationality": "FR",
+    "position": "FW",
+    "verified": true,
+    "eaFcOverall": 81,
+    "marketValueEuro": 16000000,
+    "age": 41,
+    "goalsCareer": 298,
+    "assistsCareer": 58,
+    "speedRating": 75,
+    "clGoals": 17,
+    "clues": [
+      "Uyruk: FR | Mevki: FW",
+      "Kariyerinde 298 gol ve 58 asist üretti (Overall: 81).",
+      "Oynadığı kulüpler: Olympique Lyon, Olympique Marseille, Galatasaray",
+      "Olympique Lyon, Olympique Marseille ve Galatasaray formaları giyen Fransız golcü.",
+      "Baş harfleri: B."
+    ],
+    "photoAssetPath": null,
+    "clubs": [
+      "team_1041",
+      "team_244",
+      "team_141"
+    ]
+  },
+  {
+    "id": "player_0414",
+    "name": "Owen Hargreaves",
+    "normalizedName": "owen hargreaves",
+    "aliases": [
+      "Hargreaves",
+      "Owen Hargreaves"
+    ],
+    "nationality": "GB",
+    "position": "MF",
+    "verified": true,
+    "eaFcOverall": 84,
+    "marketValueEuro": 25000000,
+    "age": 45,
+    "goalsCareer": 15,
+    "assistsCareer": 29,
+    "speedRating": 78,
+    "clGoals": 2,
+    "clues": [
+      "Uyruk: GB | Mevki: MF",
+      "Kariyerinde 15 gol ve 29 asist üretti (Overall: 84).",
+      "Oynadığı kulüpler: Bayern Munich, Manchester United, Manchester City",
+      "Bayern Münih, Manchester United ve Manchester City ile şampiyonluklar yaşayan İngiliz orta saha.",
+      "Baş harfleri: O."
+    ],
+    "photoAssetPath": null,
+    "clubs": [
+      "team_27",
+      "team_985",
+      "team_281"
+    ]
+  },
+  {
+    "id": "player_0415",
+    "name": "Fábio Vieira",
+    "normalizedName": "fabio vieira",
+    "aliases": [
+      "Fabio Vieira",
+      "Fábio Vieira",
+      "Vieira"
+    ],
+    "nationality": "PT",
+    "position": "MF",
+    "verified": true,
+    "eaFcOverall": 80,
+    "marketValueEuro": 35000000,
+    "age": 26,
+    "goalsCareer": 28,
+    "assistsCareer": 42,
+    "speedRating": 79,
+    "clGoals": 4,
+    "clues": [
+      "Uyruk: PT | Mevki: MF",
+      "Kariyerinde 28 gol ve 42 asist üretti (Overall: 80).",
+      "Oynadığı kulüpler: FC Porto, Arsenal",
+      "FC Porto ve Arsenal formaları giyen Portekizli ofansif orta saha.",
+      "Baş harfleri: F."
+    ],
+    "photoAssetPath": null,
+    "clubs": [
+      "team_720",
+      "team_11"
+    ]
+  },
+  {
+    "id": "player_0416",
+    "name": "Roberto Soldado",
+    "normalizedName": "roberto soldado",
+    "aliases": [
+      "Soldado",
+      "Roberto Soldado"
+    ],
+    "nationality": "ES",
+    "position": "FW",
+    "verified": true,
+    "eaFcOverall": 81,
+    "marketValueEuro": 30000000,
+    "age": 41,
+    "goalsCareer": 218,
+    "assistsCareer": 54,
+    "speedRating": 76,
+    "clGoals": 16,
+    "clues": [
+      "Uyruk: ES | Mevki: FW",
+      "Kariyerinde 218 gol ve 54 asist üretti (Overall: 81).",
+      "Oynadığı kulüpler: Real Madrid, Valencia CF, Tottenham Hotspur, Fenerbahçe",
+      "Real Madrid, Valencia CF, Tottenham Hotspur ve Fenerbahçe formaları giyen İspanyol forvet.",
+      "Baş harfleri: R."
+    ],
+    "photoAssetPath": null,
+    "clubs": [
+      "team_418",
+      "team_1049",
+      "team_148",
+      "team_36"
+    ]
+  },
+  {
+    "id": "player_0417",
+    "name": "Justin Kluivert",
+    "normalizedName": "justin kluivert",
+    "aliases": [
+      "Justin Kluivert",
+      "Kluivert"
+    ],
+    "nationality": "NL",
+    "position": "FW",
+    "verified": true,
+    "eaFcOverall": 81,
+    "marketValueEuro": 28000000,
+    "age": 27,
+    "goalsCareer": 68,
+    "assistsCareer": 46,
+    "speedRating": 89,
+    "clGoals": 5,
+    "clues": [
+      "Uyruk: NL | Mevki: FW",
+      "Kariyerinde 68 gol ve 46 asist üretti (Overall: 81).",
+      "Oynadığı kulüpler: Ajax, AS Roma, Valencia CF",
+      "Ajax, AS Roma ve Valencia CF formaları giyen Hollandalı kanat oyuncusu.",
+      "Baş harfleri: J."
+    ],
+    "photoAssetPath": null,
+    "clubs": [
+      "team_610",
+      "team_12",
+      "team_1049"
     ]
   }
 ]

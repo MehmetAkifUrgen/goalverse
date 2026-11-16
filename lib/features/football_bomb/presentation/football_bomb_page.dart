@@ -242,10 +242,11 @@ class _FootballBombPageState extends ConsumerState<FootballBombPage> {
 
     if (selected == null || !mounted || _exploded) return;
 
+    final l10n = AppLocalizations.of(context)!;
     if (_usedPlayers.any((p) => p.id == selected.id)) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('⚠️ ${selected.name} bu turda zaten söylendi!'),
+          content: Text('⚠️ ${l10n.bombPlayerAlreadyCalled(selected.name)}'),
           backgroundColor: AppTheme.goldTrophy,
           behavior: SnackBarBehavior.floating,
         ),
@@ -257,7 +258,7 @@ class _FootballBombPageState extends ConsumerState<FootballBombPage> {
     if (!isValid) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('❌ ${selected.name} bu kurala uymuyor!'),
+          content: Text('❌ ${l10n.bombPlayerNotMatching(selected.name)}'),
           backgroundColor: AppTheme.crimsonAlert,
           behavior: SnackBarBehavior.floating,
         ),
@@ -492,9 +493,9 @@ class _FootballBombPageState extends ConsumerState<FootballBombPage> {
                         const SizedBox(height: 14),
 
                         // Used Players List
-                        const Text(
-                          'BU TURDA SÖYLENEN FUTBOLCULAR (TEKRAR YOK):',
-                          style: TextStyle(
+                        Text(
+                          l10n?.bombCalledPlayersHeader ?? 'CALLED PLAYERS',
+                          style: const TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w900,
                             letterSpacing: 1.1,
@@ -503,10 +504,10 @@ class _FootballBombPageState extends ConsumerState<FootballBombPage> {
                         const SizedBox(height: 8),
                         Expanded(
                           child: _usedPlayers.isEmpty
-                              ? const Center(
+                              ? Center(
                                   child: Text(
-                                    'Henüz futbolcu söylenmedi. Çabuk bombayı pasla!',
-                                    style: TextStyle(color: Colors.grey),
+                                    l10n?.bombNoPlayersYet ?? 'No players yet.',
+                                    style: const TextStyle(color: Colors.grey),
                                   ),
                                 )
                               : ListView.builder(
