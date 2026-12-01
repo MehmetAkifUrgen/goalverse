@@ -111,6 +111,14 @@
           }
         },
         {
+          "client_id": "290994395081-e69160pm2rfckppo898u43kfvoe0alee.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.goalverse.footballsos",
+            "certificate_hash": "94e1477b8d928e09a57cd2134ea556081db6ec68"
+          }
+        },
+        {
           "client_id": "290994395081-vpp5j0am3e9fks7nhajp4s2qj5co1erq.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {

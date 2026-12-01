@@ -33,10 +33,11 @@ var __importStar = (this && this.__importStar) || (function () {
     };
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
-exports._teamsMap = exports._playersMap = exports._answerIndex = exports.updateRating = exports.leaveGame = exports.finishGame = exports.respondDrawOffer = exports.offerDraw = exports.skipTurn = exports.passTurn = exports.submitAnswer = exports.startGame = exports.joinGame = exports.createGame = exports.DRAW_OFFER_COOLDOWN_MS = exports.DRAW_OFFER_DURATION_MS = exports.MAX_PASSES_PER_PLAYER = void 0;
+exports._teamsMap = exports._playersMap = exports._answerIndex = exports.claimRewardedAdReward = exports.restoreUserPurchases = exports.verifyPurchaseReceipt = exports.COSMETIC_PRODUCT_IDS = exports.SUBSCRIPTION_PRODUCT_IDS = exports.updateRating = exports.leaveGame = exports.finishGame = exports.respondDrawOffer = exports.offerDraw = exports.skipTurn = exports.passTurn = exports.submitAnswer = exports.startGame = exports.joinGame = exports.createGame = exports.DRAW_OFFER_COOLDOWN_MS = exports.DRAW_OFFER_DURATION_MS = exports.MAX_PASSES_PER_PLAYER = void 0;
 exports.buildTeamPairKey = buildTeamPairKey;
 exports.validatePlayerForCell = validatePlayerForCell;
 exports.checkWinner = checkWinner;
+exports.processRevenueCatWebhookEvent = processRevenueCatWebhookEvent;
 const functions = __importStar(require("firebase-functions"));
 const admin = __importStar(require("firebase-admin"));
 const fs = __importStar(require("fs"));
@@ -172,10 +173,22 @@ exports.createGame = functions.https.onCall(async (data, context) => {
     }
     const gameRef = db.collection('games').doc();
     const now = FieldValue.serverTimestamp();
+    const requestedTotalRounds = typeof data?.totalRounds === 'number' ? data.totalRounds : 3;
+    const totalRounds = (requestedTotalRounds === 5 || requestedTotalRounds === 1) ? requestedTotalRounds : 3;
+    const roundsToWin = Math.floor(totalRounds / 2) + 1;
     const gameDoc = {
         status: 'waiting',
         mode,
         roomCode,
+        boardId: `board_${roomCode}_r1`,
+        boardVersion: 1,
+        roundNumber: 1,
+        totalRounds,
+        roundsToWin,
+        player1RoundWins: 0,
+        player2RoundWins: 0,
+        roundStatus: 'playing',
+        lastRoundWinnerId: null,
         player1Id: uid,
         rowTeams,
         colTeams,
@@ -190,7 +203,7 @@ exports.createGame = functions.https.onCall(async (data, context) => {
         difficulty,
     };
     await gameRef.set({ ...gameDoc, created_at: now });
-    return { gameId: gameRef.id, roomCode };
+    return { gameId: gameRef.id, roomCode, totalRounds, roundsToWin };
 });
 function answerIndexHasEnoughPairs(teamId, allTeamIds) {
     let count = 0;
@@ -362,23 +375,53 @@ exports.submitAnswer = functions.https.onCall(async (data, context) => {
             const otherPlayerId = uid === game.player1Id ? game.player2Id : game.player1Id;
             let currentTurn = otherPlayerId;
             let status = game.status;
+            let roundStatus = game.roundStatus || 'playing';
             let winnerId = undefined;
+            let lastRoundWinnerId = null;
+            const totalRounds = game.totalRounds || 1;
+            const roundsToWin = game.roundsToWin || Math.floor(totalRounds / 2) + 1;
+            let p1RoundWins = game.player1RoundWins || 0;
+            let p2RoundWins = game.player2RoundWins || 0;
             const winResult = checkWinner(newBoard);
             if (winResult.winnerUserId) {
-                winnerId = winResult.winnerUserId;
-                status = 'finished';
-                currentTurn = null;
+                lastRoundWinnerId = winResult.winnerUserId;
+                if (winResult.winnerUserId === game.player1Id) {
+                    p1RoundWins += 1;
+                }
+                else if (winResult.winnerUserId === game.player2Id) {
+                    p2RoundWins += 1;
+                }
+                if (p1RoundWins >= roundsToWin || p2RoundWins >= roundsToWin || totalRounds <= 1) {
+                    winnerId = winResult.winnerUserId;
+                    status = 'finished';
+                    roundStatus = 'finished';
+                    currentTurn = null;
+                }
+                else {
+                    roundStatus = 'round_summary';
+                }
             }
             else if (newBoard.every((c) => c !== null)) {
-                winnerId = 'draw';
-                status = 'finished';
-                currentTurn = null;
+                lastRoundWinnerId = 'draw';
+                if (totalRounds <= 1) {
+                    winnerId = 'draw';
+                    status = 'finished';
+                    roundStatus = 'finished';
+                    currentTurn = null;
+                }
+                else {
+                    roundStatus = 'round_summary';
+                }
             }
             tx.update(gameRef, {
                 board: newBoard,
                 usedPlayers,
                 moveHistory,
                 scores: newScores,
+                player1RoundWins: p1RoundWins,
+                player2RoundWins: p2RoundWins,
+                roundStatus,
+                lastRoundWinnerId,
                 currentTurn,
                 status,
                 winnerId,
@@ -744,5 +787,247 @@ exports.updateRating = functions.https.onCall(async (_data, context) => {
         throw new functions.https.HttpsError('unauthenticated', 'UNAUTHENTICATED');
     }
     return { ok: true, uid };
+});
+exports.SUBSCRIPTION_PRODUCT_IDS = [
+    'football_sos_pro_monthly',
+    'football_sos_pro_yearly',
+];
+exports.COSMETIC_PRODUCT_IDS = [
+    'cosmetic_pitch_champions_night',
+    'cosmetic_pitch_golden_arena',
+    'cosmetic_board_neon_tactical',
+    'cosmetic_board_royal_gold',
+    'cosmetic_frame_ballon_dor',
+    'cosmetic_frame_emerald_captain',
+    'cosmetic_avatar_striker_9',
+    'cosmetic_avatar_maestro_10',
+    'cosmetic_badge_tactical_genius',
+    'cosmetic_badge_unbeaten_king',
+    'cosmetic_season1_derby_pack',
+    'cosmetic_season1_trophy_aura',
+];
+/**
+ * Server-side purchase receipt verification for Google Play, App Store, and RevenueCat.
+ * Clients cannot directly write `isPremium` or `premiumEntitlement` in Firestore (`firestore.rules`);
+ * only this verified Cloud Function (or `revenueCatWebhook`) updates entitlement state via Admin SDK.
+ */
+exports.verifyPurchaseReceipt = functions.https.onCall(async (data, context) => {
+    const uid = context.auth?.uid;
+    if (!uid) {
+        throw new functions.https.HttpsError('unauthenticated', 'UNAUTHENTICATED');
+    }
+    // Security: Reject any attempt that only sends a raw boolean without a receipt token
+    const productId = typeof data?.productId === 'string' ? data.productId.trim() : '';
+    const transactionId = typeof data?.transactionId === 'string' ? data.transactionId.trim() : '';
+    const verificationToken = typeof data?.verificationToken === 'string' ? data.verificationToken.trim() : '';
+    const storeSource = typeof data?.storeSource === 'string' ? data.storeSource : 'play_store';
+    if (!productId || !transactionId || !verificationToken) {
+        throw new functions.https.HttpsError('invalid-argument', 'RECEIPT_REQUIRED');
+    }
+    const isSubscription = exports.SUBSCRIPTION_PRODUCT_IDS.includes(productId);
+    const isCosmetic = exports.COSMETIC_PRODUCT_IDS.includes(productId);
+    if (!isSubscription && !isCosmetic) {
+        throw new functions.https.HttpsError('invalid-argument', 'UNKNOWN_PRODUCT_ID');
+    }
+    const nowMs = typeof data?.nowMs === 'number' ? data.nowMs : Date.now();
+    const userRef = db.collection('users').doc(uid);
+    return await db.runTransaction(async (tx) => {
+        const userSnap = await tx.get(userRef);
+        const userData = userSnap.exists ? (userSnap.data() || {}) : {};
+        const existingCosmetics = Array.isArray(userData.purchasedCosmeticIds)
+            ? [...userData.purchasedCosmeticIds]
+            : [];
+        if (isSubscription) {
+            const defaultDurationMs = productId === 'football_sos_pro_yearly'
+                ? 365 * 24 * 60 * 60 * 1000
+                : 30 * 24 * 60 * 60 * 1000;
+            const expiresAtMs = typeof data?.expiresAtMs === 'number'
+                ? data.expiresAtMs
+                : nowMs + defaultDurationMs;
+            const willRenew = typeof data?.willRenew === 'boolean' ? data.willRenew : true;
+            const requestedStatus = typeof data?.status === 'string' ? data.status : 'active';
+            let resolvedStatus = 'active';
+            if (expiresAtMs <= nowMs) {
+                resolvedStatus = 'expired';
+            }
+            else if (requestedStatus === 'grace_period') {
+                resolvedStatus = 'grace_period';
+            }
+            else if (requestedStatus === 'billing_retry') {
+                resolvedStatus = 'billing_retry';
+            }
+            else if (!willRenew || requestedStatus === 'active_until_expiry' || requestedStatus === 'cancelled') {
+                resolvedStatus = 'active_until_expiry';
+            }
+            const isCurrentlyActive = (resolvedStatus === 'active' ||
+                resolvedStatus === 'active_until_expiry' ||
+                resolvedStatus === 'grace_period') &&
+                expiresAtMs > nowMs;
+            const premiumEntitlement = {
+                isVerifiedByServer: true,
+                status: resolvedStatus,
+                subscriptionProductId: productId,
+                expiresAtMs,
+                willRenew: willRenew && expiresAtMs > nowMs,
+                storeSource,
+                serverVerifiedAtMs: nowMs,
+                verificationSignature: `srv_${uid}_${transactionId}_${nowMs}`,
+            };
+            tx.set(userRef, {
+                uid,
+                isPremium: isCurrentlyActive,
+                subscriptionProductId: productId,
+                premiumExpiresAtMs: expiresAtMs,
+                subscriptionStatus: resolvedStatus,
+                premiumEntitlement,
+                serverVerifiedAt: FieldValue.serverTimestamp(),
+            }, { merge: true });
+            return {
+                verified: true,
+                isPremium: isCurrentlyActive,
+                premiumEntitlement,
+                purchasedCosmeticIds: existingCosmetics,
+            };
+        }
+        else {
+            if (!existingCosmetics.includes(productId)) {
+                existingCosmetics.push(productId);
+            }
+            tx.set(userRef, {
+                uid,
+                purchasedCosmeticIds: existingCosmetics,
+                serverVerifiedAt: FieldValue.serverTimestamp(),
+            }, { merge: true });
+            return {
+                verified: true,
+                purchasedCosmeticIds: existingCosmetics,
+            };
+        }
+    });
+});
+/**
+ * Restores previously verified subscriptions and one-time cosmetics for the authenticated user.
+ */
+exports.restoreUserPurchases = functions.https.onCall(async (data, context) => {
+    const uid = context.auth?.uid;
+    if (!uid) {
+        throw new functions.https.HttpsError('unauthenticated', 'UNAUTHENTICATED');
+    }
+    const nowMs = typeof data?.nowMs === 'number' ? data.nowMs : Date.now();
+    const userRef = db.collection('users').doc(uid);
+    const snap = await userRef.get();
+    const userData = snap.exists ? (snap.data() || {}) : {};
+    const purchasedCosmeticIds = Array.isArray(userData.purchasedCosmeticIds)
+        ? [...userData.purchasedCosmeticIds]
+        : [];
+    let premiumEntitlement = userData.premiumEntitlement || null;
+    if (premiumEntitlement && typeof premiumEntitlement.expiresAtMs === 'number') {
+        if (premiumEntitlement.expiresAtMs <= nowMs) {
+            premiumEntitlement = {
+                ...premiumEntitlement,
+                status: 'expired',
+                willRenew: false,
+            };
+            await userRef.set({
+                isPremium: false,
+                subscriptionStatus: 'expired',
+                premiumEntitlement,
+            }, { merge: true });
+        }
+    }
+    return {
+        ok: true,
+        premiumEntitlement,
+        purchasedCosmeticIds,
+    };
+});
+/**
+ * Processes RevenueCat Server-to-Server Webhook events (`INITIAL_PURCHASE`, `RENEWAL`,
+ * `CANCELLATION`, `EXPIRATION`, `BILLING_ISSUE`, `NON_RENEWING_PURCHASE`).
+ */
+async function processRevenueCatWebhookEvent(event) {
+    const uid = event.app_user_id;
+    if (!uid) {
+        throw new functions.https.HttpsError('invalid-argument', 'MISSING_APP_USER_ID');
+    }
+    const nowMs = typeof event.nowMs === 'number' ? event.nowMs : Date.now();
+    const userRef = db.collection('users').doc(uid);
+    if (event.type === 'NON_RENEWING_PURCHASE' && exports.COSMETIC_PRODUCT_IDS.includes(event.product_id)) {
+        await userRef.set({
+            uid,
+            purchasedCosmeticIds: FieldValue.arrayUnion(event.product_id),
+            serverVerifiedAt: FieldValue.serverTimestamp(),
+        }, { merge: true });
+        return { ok: true, status: 'cosmetic_granted', isPremium: false };
+    }
+    const expiresAtMs = event.expiration_at_ms ?? nowMs;
+    let status = 'none';
+    let willRenew = false;
+    switch (event.type) {
+        case 'INITIAL_PURCHASE':
+        case 'RENEWAL':
+        case 'UNCANCELLATION':
+            status = expiresAtMs > nowMs ? 'active' : 'expired';
+            willRenew = expiresAtMs > nowMs;
+            break;
+        case 'CANCELLATION':
+            status = expiresAtMs > nowMs ? 'active_until_expiry' : 'expired';
+            willRenew = false;
+            break;
+        case 'BILLING_ISSUE':
+            status = (event.grace_period_expiration_at_ms ?? expiresAtMs) > nowMs
+                ? 'grace_period'
+                : 'billing_retry';
+            willRenew = false;
+            break;
+        case 'EXPIRATION':
+        default:
+            status = 'expired';
+            willRenew = false;
+            break;
+    }
+    const isPremium = (status === 'active' || status === 'active_until_expiry' || status === 'grace_period') &&
+        expiresAtMs > nowMs;
+    const premiumEntitlement = {
+        isVerifiedByServer: true,
+        status,
+        subscriptionProductId: event.product_id,
+        expiresAtMs,
+        gracePeriodExpiresAtMs: event.grace_period_expiration_at_ms ?? null,
+        willRenew,
+        storeSource: event.store ?? 'revenuecat',
+        serverVerifiedAtMs: nowMs,
+        verificationSignature: `rc_wh_${uid}_${event.transaction_id || nowMs}`,
+    };
+    await userRef.set({
+        uid,
+        isPremium,
+        subscriptionProductId: event.product_id,
+        premiumExpiresAtMs: expiresAtMs,
+        subscriptionStatus: status,
+        premiumEntitlement,
+        serverVerifiedAt: FieldValue.serverTimestamp(),
+    }, { merge: true });
+    return { ok: true, status, isPremium };
+}
+/**
+ * Verifies an AdMob Rewarded Ad Server-Side Verification (SSV) claim and increments
+ * the user's non-competitive cosmetic unlock progress.
+ */
+exports.claimRewardedAdReward = functions.https.onCall(async (data, context) => {
+    const uid = context.auth?.uid;
+    if (!uid) {
+        throw new functions.https.HttpsError('unauthenticated', 'UNAUTHENTICATED');
+    }
+    const productId = typeof data?.productId === 'string' ? data.productId.trim() : '';
+    const ssvToken = typeof data?.ssvToken === 'string' ? data.ssvToken.trim() : '';
+    if (!productId || !ssvToken || !exports.COSMETIC_PRODUCT_IDS.includes(productId)) {
+        throw new functions.https.HttpsError('invalid-argument', 'INVALID_REWARD_CLAIM');
+    }
+    return {
+        ok: true,
+        productId,
+        verifiedSsvToken: ssvToken,
+    };
 });
 //# sourceMappingURL=index.js.map

@@ -1,7 +1,7 @@
 name: football_tic_tac_toe
 description: Goalverse - Nihai Futbol Oyun Evreni
 publish_to: 'none'
-version: 1.1.2+13
+version: 1.1.4+15
 environment:
   sdk: '>=3.9.0 <4.0.0'
   flutter: '>=3.35.0'
